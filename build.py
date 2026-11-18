@@ -45,6 +45,7 @@ def render(pwa):
     out = src
     for k, v in marks.items():
         out = out.replace("@@" + k + "@@", v)
+    out = re.sub(r"@@SCRIPT:([a-z0-9-]+)@@", lambda m: (here / "src" / (m.group(1) + ".js")).read_text(encoding="utf-8"), out)
     out = re.sub(r"@@FONT:([a-z0-9-]+)@@", lambda m: base64.b64encode((here / "fonts" / (m.group(1) + ".woff2")).read_bytes()).decode(), out)
     left = re.findall(r"@@[A-Z_:a-z0-9-]+@@", out)
     if left:

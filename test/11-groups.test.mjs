@@ -48,6 +48,6 @@ check(r.regions === 4, "four group areas drawn");
 await p.screenshot({ path: "m-bygroups.png" });
 await p.click("#titleBtn"); await sleep(300);
 await p.keyboard.type("OFC Formate"); await p.keyboard.press("Enter"); await sleep(300);
-check(await p.evaluate(() => document.getElementById("mapName").textContent === "OFC Formate" && /^Map: OFC Formate$/m.test(window.__map.toText())), "the map can be named; the name is in the text");
+check(await p.evaluate(() => document.getElementById("mapName").textContent === "OFC Formate" && /^Journal name: OFC Formate #type-meta #id-\d{19} #rev-\d{19}$/m.test(window.__map.toText())), "the map can be named; the name is in the text");
 check(await p.evaluate(() => window.__map.fromText(window.__map.toText(), window.__map.snapshot()).title === "OFC Formate"), "the name is read back");
 check(!errs.length, "no errors " + errs.join("|")); await b.close();

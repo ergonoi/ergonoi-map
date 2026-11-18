@@ -8,7 +8,8 @@ Nodes in groups, links with or without direction, a note for every node. It runs
 
 - **Open the app:** https://ergonoi.github.io/ergonoi-map/ (can be installed as an app from there)
 - **Manual:** [docs/manual.md](docs/manual.md)
-- **Text format:** [docs/format.md](docs/format.md)
+- **Text format:** [docs/format.md](docs/format.md), the vocabulary of ergonoi Agenda (ids, revisions, facets, sets, links)
+- **Converting older map files:** `node tools/convert.mjs <file>` (see the text format)
 - **ergonoi:** https://ergonoi.com
 - **ergonoi Agenda**, the planning journal of the same family: https://github.com/ergonoi/ergonoi-agenda
 
@@ -22,7 +23,7 @@ Nodes in groups, links with or without direction, a note for every node. It runs
 
 ## Building
 
-`dist/ergonoi-map.html` and the site in `site/` are built from `src/map.src.html`:
+`dist/ergonoi-map.html` and the site in `site/` are built from `src/map.src.html` and `src/format.js` (the text form, shared with `tools/convert.mjs`):
 
 ```
 python3 build.py

@@ -476,7 +476,7 @@
 </div>
 <div id="listView" class="hidden"><nav id="lvTabs" aria-label="Groups"></nav><div id="lvScroll"><div id="lvCols"></div><svg id="lvArcs" aria-hidden="true"></svg></div></div>
 <div id="textView" class="hidden">
-  <div class="tbar"><span class="hint">One line per node: text, {{note}}, #node-…, #group-…, then for each link #with-… (no direction), #to-…, #from-… or #both-…, optionally #dashed and #label-"…", then #at-x,y, #pinned.</span><button class="sec" id="textCopy">Copy all</button><button class="primary" id="textApply">Apply</button></div>
+  <div class="tbar"><span class="hint">One line per node: text, {{note}}, #facet-…, #set-…, then for each link #link-with-, #link-to-, #link-from- or #link-both-&lt;id&gt;, optionally #edge-dashed-&lt;id&gt; and #edge-label-&lt;id&gt;-"…", then #at-x,y, #pinned, #id-…, #rev-…. A line without #id-… becomes a new node.</span><button class="sec" id="textCopy">Copy all</button><button class="primary" id="textApply">Apply</button></div>
   <div class="tmsg hidden" id="textMsg"></div>
   <textarea id="mapText" spellcheck="false" autocapitalize="none" autocomplete="off" autocorrect="off" aria-label="The map as text"></textarea>
 </div>
@@ -548,7 +548,7 @@
   <div class="btnrow"><button class="ghost" id="setDemo">Load the example</button><button class="ghost" id="setJsonImport">Restore an old backup (.json)</button></div>
   <h3>About</h3>
   <div class="about">
-    <p><strong><span class="brand">ergonoi Map</span></strong> · version 0.9.13</p>
+    <p><strong><span class="brand">ergonoi Map</span></strong> · version 0.9.14</p>
     <p>Author: Markus Schatzl</p>
     <p class="am"><span class="one">Technology is potential. Accessibility makes it matter.</span></p>
     <p class="al"><a href="https://github.com/ergonoi/ergonoi-map#readme" target="_blank" rel="noopener">Documentation <svg width="8" height="8" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1 9L9 1M9 1H3M9 1V7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a href="https://github.com/ergonoi/ergonoi-map" target="_blank" rel="noopener">Source code on GitHub <svg width="8" height="8" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1 9L9 1M9 1H3M9 1V7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a href="https://ergonoi.com" target="_blank" rel="noopener">ergonoi.com <svg width="8" height="8" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1 9L9 1M9 1H3M9 1V7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></p>
@@ -558,6 +558,194 @@
   <input type="file" id="jsonInput" accept=".json" class="hidden">
 </dialog>
 
+<script>
+// The text form of a map (docs/format.md), in the vocabulary of ergonoi Agenda: lines are
+// entries with #id and #rev, links are #link-<kind>-<id> on both nodes, edge attributes
+// #edge-<attribute>-<id>, groups are sets. Pure functions without DOM, used by the map and
+// by tools/convert.mjs. Reads every former form (0.9.12: #id-<n> #link-<kind>; 0.9.13:
+// #node-<n>, #with-/#to-/#from-/#both-<n>, #dashed, #label-"…", Group:, Map:) and writes
+// only the present one.
+const MapFormat = (() => {
+  const EPOCH = 1704067200000n; // the epoch of the Snowflakes of ergonoi Agenda
+  const SF = "(\\d{19})";
+  const KINDS = ["with", "to", "from", "both"];
+
+  // Snowflakes for one machine id (0-1023), as in ergonoi Agenda: never lower than one
+  // given before.
+  function snowflakes(machine, now = () => Date.now()) {
+    let last = 0n, seq = 0n;
+    return () => {
+      let ms = BigInt(now()) - EPOCH;
+      if (ms <= last) { ms = last; seq = (seq + 1n) & 0xFFFn; if (seq === 0n) ms += 1n; } else seq = 0n;
+      last = ms;
+      return ((ms << 22n) | (BigInt(machine) << 12n) | seq).toString().padStart(19, "0");
+    };
+  }
+
+  const slug = t => String(t).trim().toLowerCase().normalize("NFC").replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "") || "group";
+  const one = s => String(s).replace(/\s+/g, " ").trim();
+  const noQuote = s => String(s).replace(/"/g, "'");
+  const TOKENS = /#edge-label-\d+-"[^"]*"|#label-"[^"]*"|\S+/g;
+  const isTag = t => /^#[a-z]+(-\S*)?$/.test(t) || /^#(edge-label-\d+-|label-)"/.test(t);
+
+  // Splits a line into its text and the run of tags at its end.
+  function split(line) {
+    const toks = line.match(TOKENS) || [];
+    let k = toks.length;
+    while (k > 0 && isTag(toks[k - 1])) k--;
+    return { text: toks.slice(0, k).join(" "), tags: toks.slice(k) };
+  }
+
+  // Parses the text. Returns { name, nameId, nameRev, journalId, kind, sets, nodes, meta,
+  // errors }. Keys: a node or set from the present form is "s:<snowflake>", a node of a
+  // former form "o:<n>", a former group "g:<key>".
+  function parse(text) {
+    const out = { name: "", nameId: "", nameRev: "", journalId: "", kind: "", sets: [], nodes: [], meta: [], errors: [] };
+    const err = (ln, msg) => out.errors.push("line " + ln + ": " + msg);
+    String(text).split(/\r?\n/).forEach((raw, i) => {
+      const line = raw.trim(); if (!line) return;
+      const ln = i + 1;
+      let m;
+      if ((m = /^Map:\s*(.*?)\s*$/.exec(line))) { out.name = m[1]; return; }
+      if (/^Journal name:/.test(line)) {
+        const { text: t, tags } = split(line.replace(/^Journal name:\s*/, ""));
+        out.name = t;
+        for (const g of tags) { if ((m = new RegExp("^#id-" + SF + "$").exec(g))) out.nameId = m[1]; else if ((m = new RegExp("^#rev-" + SF + "$").exec(g))) out.nameRev = m[1]; }
+        return;
+      }
+      if (/^Journal id:/.test(line)) {
+        const { text: t, tags } = split(line.replace(/^Journal id:\s*/, ""));
+        out.journalId = t;
+        for (const g of tags) if ((m = /^#journal-(\S+)$/.exec(g))) out.kind = m[1];
+        return;
+      }
+      if ((m = /^Group:\s*(.*?)\s*#group-(\S+)(?:\s+#color-([0-9a-fA-F]{6}))?(\s+#stickers)?\s*$/.exec(line))) {
+        out.sets.push({ key: "g:" + m[2].toLowerCase(), sid: "", rev: "", name: m[1], color: m[3] ? "#" + m[3].toUpperCase() : "", stickers: !!m[4], ln });
+        return;
+      }
+      if (/^Set:/.test(line)) {
+        const { text: t, tags } = split(line.replace(/^Set:\s*/, ""));
+        const s = { key: "", sid: "", rev: "", name: t, color: "", stickers: false, ln };
+        for (const g of tags) {
+          if ((m = new RegExp("^#set-" + SF + "$").exec(g))) s.sid = m[1];
+          else if ((m = new RegExp("^#id-" + SF + "$").exec(g))) s.sid = s.sid || m[1];
+          else if ((m = new RegExp("^#rev-" + SF + "$").exec(g))) s.rev = m[1];
+          else if ((m = /^#color-([0-9a-fA-F]{6})$/.exec(g))) s.color = "#" + m[1].toUpperCase();
+          else if (g === "#stickers") s.stickers = true;
+        }
+        if (!s.sid) { err(ln, "a set needs #set-<id>"); return; }
+        s.key = "s:" + s.sid;
+        out.sets.push(s);
+        return;
+      }
+      if (/(^|\s)#type-meta(\s|$)/.test(line)) { out.meta.push(line); return; }
+
+      const { text: body, tags } = split(line);
+      let title = body, note = "";
+      const nm = /\{\{([\s\S]*)\}\}\s*$/.exec(title);
+      if (nm) { note = nm[1].replace(/\\n/g, "\n"); title = title.slice(0, nm.index).trim(); }
+      const node = { ln, key: "", sid: "", oldNum: null, rev: "", title: title || "…", note, facets: [], sets: [], links: [], at: null, pinned: false, extra: [] };
+      // 0.9.12: #id-<n> first is the node, #id-<m> #link-<kind> a link.
+      for (let q = 0; q < tags.length; q++) {
+        const om = /^#id-(\d{1,18})$/.exec(tags[q]), ok = /^#link-(plain|to|from|both)$/.exec(tags[q + 1] || "");
+        if (om && ok) tags.splice(q, 2, "#" + (ok[1] === "plain" ? "with" : ok[1]) + "-" + om[1]);
+        else if (om && q === 0) tags[q] = "#node-" + om[1];
+      }
+      const edge = new Map(); // other snowflake -> { dashed, label }
+      const OLD_LINK = /^#(with|to|from|both)-(\d{1,18})$/;
+      let lastOld = null;
+      tags.forEach(t => {
+        if ((m = new RegExp("^#id-" + SF + "$").exec(t))) { if (node.sid) err(ln, "a second " + t); else node.sid = m[1]; }
+        else if ((m = new RegExp("^#rev-" + SF + "$").exec(t))) node.rev = m[1];
+        else if ((m = /^#node-(\d+)$/.exec(t))) { if (node.oldNum !== null) err(ln, "a second " + t); else node.oldNum = Number(m[1]); }
+        else if ((m = /^#facet-(\S+)$/.exec(t))) { if (!node.facets.includes(m[1])) node.facets.push(m[1]); }
+        else if ((m = new RegExp("^#set-" + SF + "$").exec(t))) node.sets.push("s:" + m[1]);
+        else if ((m = /^#group-(\S+)$/.exec(t))) node.sets.push("g:" + m[1].toLowerCase());
+        else if ((m = new RegExp("^#link-(with|to|from|both)-" + SF + "$").exec(t))) { node.links.push({ other: "s:" + m[2], kind: m[1], dashed: false, label: "" }); lastOld = null; }
+        else if ((m = new RegExp("^#edge-dashed-" + SF + "$").exec(t))) { const a = edge.get(m[1]) || {}; a.dashed = true; edge.set(m[1], a); }
+        else if ((m = new RegExp("^#edge-label-" + SF + '-"([^"]*)"$').exec(t))) { const a = edge.get(m[1]) || {}; a.label = m[2].trim(); edge.set(m[1], a); }
+        else if ((m = OLD_LINK.exec(t))) { lastOld = { other: "o:" + m[2], kind: m[1], dashed: false, label: "" }; node.links.push(lastOld); }
+        else if (t === "#dashed") { if (lastOld) lastOld.dashed = true; else err(ln, "#dashed without a link before it"); }
+        else if ((m = /^#label-"([^"]*)"$/.exec(t))) { if (lastOld) lastOld.label = m[1].trim(); else err(ln, "#label without a link before it"); }
+        else if ((m = /^#at-(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/.exec(t))) node.at = { x: Number(m[1]), y: Number(m[2]) };
+        else if (t === "#pinned") node.pinned = true;
+        else if (/^#(id|link|rev|set|edge)-/.test(t)) err(ln, t.slice(0, 40) + " is not understood here");
+        else node.extra.push(t); // a tag of ergonoi Agenda the map does not use: kept as it is
+      });
+      for (const l of node.links) {
+        const a = l.other.startsWith("s:") && edge.get(l.other.slice(2));
+        if (a) { l.dashed = !!a.dashed; l.label = a.label || ""; }
+      }
+      node.key = node.sid ? "s:" + node.sid : node.oldNum !== null ? "o:" + node.oldNum : "";
+      out.nodes.push(node);
+    });
+    const seen = new Map();
+    for (const n of out.nodes) if (n.key) { if (seen.has(n.key)) err(n.ln, "the id of this node is used on line " + seen.get(n.key) + " already"); else seen.set(n.key, n.ln); }
+    return out;
+  }
+
+  // One node line. node: { sid, rev, title, note, facets, sets (snowflakes), links
+  // [{ other (snowflake), kind, dashed, label }], at, pinned, extra }. Without rev when
+  // withRev is false (to compare versions).
+  function nodeLine(n, withRev = true) {
+    let line = one(n.title || "…");
+    if (n.note) line += " {{" + n.note.replace(/\r?\n/g, "\\n").replace(/\}\}/g, "} }") + "}}";
+    for (const f of n.facets && n.facets.length ? n.facets : ["none"]) line += " #facet-" + f;
+    for (const s of n.sets || []) line += " #set-" + s;
+    for (const t of n.extra || []) line += " " + t;
+    for (const l of n.links || []) {
+      line += " #link-" + l.kind + "-" + l.other;
+      if (l.dashed) line += " #edge-dashed-" + l.other;
+      if (l.label) line += " #edge-label-" + l.other + '-"' + noQuote(one(l.label)) + '"';
+    }
+    if (n.at) line += " #at-" + Math.round(n.at.x) + "," + Math.round(n.at.y);
+    if (n.pinned) line += " #pinned";
+    line += " #id-" + n.sid;
+    if (withRev) line += " #rev-" + (n.rev || n.sid);
+    return line;
+  }
+
+  // The whole text. model: { journalId, name, nameId, nameRev, sets [{ sid, rev, name,
+  // color, stickers }], meta [lines], nodes [as nodeLine] }.
+  function write(model) {
+    const out = [];
+    out.push("Journal id: " + model.journalId + " #journal-map #type-meta");
+    if (model.name) out.push("Journal name: " + one(model.name) + " #type-meta #id-" + model.nameId + " #rev-" + (model.nameRev || model.nameId));
+    for (const s of model.sets) out.push("Set: " + one(s.name || "") + " #set-" + s.sid + (s.color ? " #color-" + s.color.replace("#", "").toUpperCase() : "") + (s.stickers ? " #stickers" : "") + " #type-meta #id-" + s.sid + " #rev-" + (s.rev || s.sid));
+    for (const l of model.meta || []) out.push(l);
+    for (const n of model.nodes) out.push(nodeLine(n));
+    return out.join("\n") + "\n";
+  }
+
+  // A parsed text as a model in the present form, without a former state: every node and
+  // set without snowflake gets one, every link names its node by snowflake, a node without
+  // facet gets #facet-none. Used by the converter and when a file is opened fresh.
+  function toModel(parsed, next, uuid) {
+    const sidOf = new Map();
+    const sets = parsed.sets.map(s => { const sid = s.sid || next(); sidOf.set(s.key, sid); return { sid, rev: s.rev || sid, name: s.name, color: s.color, stickers: s.stickers }; });
+    for (const n of parsed.nodes) sidOf.set(n.key || ("new:" + n.ln), n.sid || next());
+    const nodes = parsed.nodes.map(n => {
+      const sid = sidOf.get(n.key || ("new:" + n.ln));
+      const links = n.links.filter(l => sidOf.has(l.other) && sidOf.get(l.other) !== sid).map(l => ({ other: sidOf.get(l.other), kind: l.kind, dashed: l.dashed, label: l.label }));
+      const memberOf = [...new Set(n.sets.map(k => { if (!sidOf.has(k)) { const s = next(); sidOf.set(k, s); sets.push({ sid: s, rev: s, name: k.replace(/^g:/, ""), color: "", stickers: false }); } return sidOf.get(k); }))];
+      return { sid, rev: n.rev || sid, title: n.title, note: n.note, facets: n.facets.length ? n.facets : ["none"], sets: memberOf, links, at: n.at, pinned: n.pinned, extra: n.extra };
+    });
+    // every link on both nodes
+    const bySid = new Map(nodes.map(n => [n.sid, n]));
+    const mirror = { with: "with", both: "both", to: "from", from: "to" };
+    for (const n of nodes) for (const l of n.links) {
+      const o = bySid.get(l.other);
+      if (o && !o.links.some(k => k.other === n.sid)) o.links.push({ other: n.sid, kind: mirror[l.kind], dashed: l.dashed, label: l.label });
+    }
+    const nameId = parsed.nameId || (parsed.name ? next() : "");
+    return { journalId: parsed.journalId || uuid(), name: parsed.name, nameId, nameRev: parsed.nameRev || nameId, sets, meta: parsed.meta, nodes };
+  }
+
+  return { EPOCH, snowflakes, slug, split, parse, nodeLine, write, toModel, KINDS };
+})();
+if (typeof module !== "undefined") module.exports = MapFormat;
+
+</script>
 <script>
 (function () {
   "use strict";
@@ -952,7 +1140,7 @@
       <button type="button" class="mrow" data-f="ver">${ICO.ver}Versions<span class="r">${versionCount || ""}</span></button>
       <button type="button" class="mrow" data-f="imp">${ICO.imp}Markmap<span class="r">import, export</span></button>
       <button type="button" class="mrow" data-f="print">${ICO.print}Print or PDF<span class="r">A4–A0</span></button>
-      <div class="narrow"><div class="sepl"></div><button type="button" class="mrow" data-f="set">${ICO.set}Help</button><p class="hint">Version 0.9.13</p></div>`;
+      <div class="narrow"><div class="sepl"></div><button type="button" class="mrow" data-f="set">${ICO.set}Help</button><p class="hint">Version 0.9.14</p></div>`;
     box.innerHTML = h;
   }
   let gPress = null, gPressAt = 0, gPressKey = "";
@@ -2608,7 +2796,6 @@
   // name with those of ergonoi Agenda. The former form (#id-<n>, #id-<m> #link-<kind>) is
   // still read and written in the current one.
   // ======================================================================
-  const numOf = id => Number(String(id).replace(/^n/, ""));
   const slug = t => String(t).trim().toLowerCase().normalize("NFC").replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "") || "group";
   function groupKeys() {
     // key per colour: from its name, else g<n>; unique
@@ -2620,138 +2807,154 @@
     });
     return keys;
   }
-  function toText() {
-    const keys = groupKeys(), out = [];
-    if (state.title) out.push("Map: " + state.title.replace(/\s+/g, " ").trim());
-    for (const [c, k] of keys) out.push("Group: " + (state.legend[c] || "") + " #group-" + k + " #color-" + c.replace("#", "").toUpperCase() + (state.stickers && state.stickers[c] ? " #stickers" : ""));
-    for (const n of state.nodes) {
-      let line = (n.title || "…").replace(/\s+/g, " ").trim();
-      if (n.note) line += " {{" + n.note.replace(/\r?\n/g, "\\n").replace(/\}\}/g, "} }") + "}}";
-      line += " #node-" + numOf(n.id);
-      if (keys.has(n.color)) line += " #group-" + keys.get(n.color);
-      for (const e of state.edges) {
-        if (e.from !== n.id && e.to !== n.id) continue;
-        const other = e.from === n.id ? e.to : e.from;
-        const kind = e.both ? "both" : !e.directed ? "with" : e.from === n.id ? "to" : "from";
-        line += " #" + kind + "-" + numOf(other) + (e.dashed ? " #dashed" : "") + (e.label ? ' #label-"' + e.label.replace(/"/g, "'") + '"' : "");
-      }
-      line += " #at-" + Math.round(n.x) + "," + Math.round(n.y);
-      if (n.pinned) line += " #pinned";
-      out.push(line);
+  // ---------- Text form (docs/format.md, src/format.js) ----------
+  // Every node, set and the name carry a Snowflake (#id) and a revision (#rev), as entries
+  // of ergonoi Agenda. They are given once and kept in the state; a node gets a new #rev when
+  // its line changes. Internal node ids ("n<k>") stay as they are.
+  const machine = (() => { try { let m = Number(localStorage.getItem(BRAND.storageKey + ".machine")); if (!Number.isInteger(m) || m < 0 || m > 1023 || localStorage.getItem(BRAND.storageKey + ".machine") === null) { m = Math.floor(Math.random() * 1024); localStorage.setItem(BRAND.storageKey + ".machine", String(m)); } return m; } catch (err) { return Math.floor(Math.random() * 1024); } })();
+  const nextSnow = MapFormat.snowflakes(machine);
+  const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)));
+  // The facet a new node gets: the one most nodes of the map carry, else none.
+  function mapFacet(st = state) {
+    const count = new Map();
+    for (const n of st.nodes) for (const f of n.facets || []) count.set(f, (count.get(f) || 0) + 1);
+    let best = "none", k = 0;
+    for (const [f, c] of count) if (c > k) { best = f; k = c; }
+    return best;
+  }
+  // Gives every node and set its Snowflake and facet, once. Returns true if anything changed.
+  function ensureIds(st = state) {
+    let changed = false;
+    if (!st.mapId) { st.mapId = uuid(); changed = true; }
+    if (!st.setIds) st.setIds = {};
+    if (!st.setRevs) st.setRevs = {};
+    for (const c of Object.keys(st.legend || {}).concat([...new Set(st.nodes.map(n => n.color))])) if (c !== BRAND.none && !st.setIds[c]) { st.setIds[c] = nextSnow(); changed = true; }
+    const facet = mapFacet(st);
+    for (const n of st.nodes) {
+      if (!n.sid) { n.sid = nextSnow(); changed = true; }
+      if (!n.facets || !n.facets.length) { n.facets = [facet]; changed = true; }
     }
-    return out.join("\n") + "\n";
+    if (st.title && !st.nameId) { st.nameId = nextSnow(); changed = true; }
+    return changed;
+  }
+  // The model of one node for MapFormat.nodeLine.
+  function nodeModel(st, n) {
+    const bySid = id => (st.nodes.find(m => m.id === id) || {}).sid;
+    const links = [];
+    for (const e of st.edges) {
+      if (e.from !== n.id && e.to !== n.id) continue;
+      const other = e.from === n.id ? e.to : e.from;
+      const kind = e.both ? "both" : !e.directed ? "with" : e.from === n.id ? "to" : "from";
+      links.push({ other: bySid(other), kind, dashed: !!e.dashed, label: e.label || "" });
+    }
+    const sets = (n.color !== BRAND.none && st.setIds[n.color] ? [st.setIds[n.color]] : []).concat(n.moreSets || []);
+    return { sid: n.sid, rev: n.rev, title: n.title, note: n.note || "", facets: n.facets, sets, links, at: { x: n.x, y: n.y }, pinned: !!n.pinned, extra: n.extra || [] };
+  }
+  // New revisions for nodes whose line changed since it was last written or read.
+  function bumpRevs(st, prevSigs) {
+    for (const n of st.nodes) {
+      const sig = MapFormat.nodeLine(nodeModel(st, n), false);
+      const before = prevSigs ? prevSigs.get(n.sid) : n.sig;
+      if (!n.rev) n.rev = n.sid;
+      else if (before !== undefined && before !== sig) n.rev = nextSnow();
+      n.sig = sig;
+    }
+  }
+  function toText() {
+    const changed = ensureIds();
+    bumpRevs(state);
+    if (changed) { try { localStorage.setItem(BRAND.storageKey, JSON.stringify(Object.assign({}, state, { v: APP_VERSION }))); } catch (err) {} }
+    const keys = groupKeys();
+    const sets = [...keys.keys()].map(c => ({ sid: state.setIds[c], rev: state.setRevs[c], name: state.legend[c] || "", color: c, stickers: !!(state.stickers && state.stickers[c]) }));
+    return MapFormat.write({ journalId: state.mapId, name: state.title || "", nameId: state.nameId, nameRev: state.nameRev, sets, meta: state.meta || [], nodes: state.nodes.map(n => nodeModel(state, n)) });
   }
   // Parses the text into a new state. Links are reconciled with `prev` (the state the text
   // was made from): a link a node newly names is made, a link a node no longer names is
   // removed; otherwise it stays as it was. Throws with a list of faulty lines.
   function fromText(text, prev) {
-    const errors = [], groups = new Map(), lines = [];
-    let mapTitle = "";
-    String(text).split(/\r?\n/).forEach((raw, i) => {
-      const line = raw.trim(); if (!line) return;
-      const ln = i + 1;
-      const mt = /^Map:\s*(.*?)\s*$/.exec(line);
-      if (mt) { mapTitle = mt[1]; return; }
-      const g = /^Group:\s*(.*?)\s*#group-(\S+)(?:\s+#color-([0-9a-fA-F]{6}))?(\s+#stickers)?\s*$/.exec(line);
-      if (g) { groups.set(g[2].toLowerCase(), { name: g[1], color: g[3] ? "#" + g[3].toUpperCase() : null, stickers: !!g[4] }); return; }
-      // text and note, then the run of tags at the end
-      let rest = line, note = "";
-      const toks = rest.match(/#label-"[^"]*"|\S+/g) || []; let k = toks.length;
-      while (k > 0 && (/^#[a-z]+(-\S*)?$/.test(toks[k - 1]) || /^#label-"/.test(toks[k - 1]))) k--;
-      const tags = toks.slice(k); rest = toks.slice(0, k).join(" ");
-      const nm = /\{\{([\s\S]*)\}\}\s*$/.exec(rest);
-      if (nm) { note = nm[1].replace(/\\n/g, "\n"); rest = rest.slice(0, nm.index).trim(); }
-      const node = { ln, title: rest || "…", note, id: null, group: null, links: [], at: null, pinned: false };
-      // The former form: #id-<n> first is the node, #id-<m> #link-<kind> a link.
-      for (let q = 0; q < tags.length; q++) {
-        const om = /^#id-(\d+)$/.exec(tags[q]), ok = /^#link-(plain|to|from|both)$/.exec(tags[q + 1] || "");
-        if (om && ok) tags.splice(q, 2, "#" + (ok[1] === "plain" ? "with" : ok[1]) + "-" + om[1]);
-        else if (om && q === 0) tags[q] = "#node-" + om[1];
-      }
-      const LINK_RE = /^#(with|to|from|both)-(\d+)$/;
-      tags.forEach((t, j) => {
-        let m;
-        if ((m = /^#node-(\d+)$/.exec(t))) {
-          if (node.id !== null) errors.push("line " + ln + ": a second " + t);
-          else node.id = Number(m[1]);
-        } else if ((m = LINK_RE.exec(t))) {
-          const lnk = { other: Number(m[2]), kind: m[1] === "with" ? "plain" : m[1], dashed: false, label: "" };
-          for (let q = j + 1; q < tags.length && !LINK_RE.test(tags[q]); q++) {
-            if (tags[q] === "#dashed") lnk.dashed = true;
-            const lm = /^#label-"([^"]*)"$/.exec(tags[q]); if (lm) lnk.label = lm[1].trim();
-          }
-          node.links.push(lnk);
-        } else if (t === "#dashed" || /^#label-"/.test(t)) {
-          if (!tags.slice(0, j).some(x => LINK_RE.test(x))) errors.push("line " + ln + ": " + t.slice(0, 20) + " without a link before it");
-        } else if ((m = /^#group-(\S+)$/.exec(t))) node.group = m[1].toLowerCase();
-        else if ((m = /^#at-(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/.exec(t))) node.at = { x: Number(m[1]), y: Number(m[2]) };
-        else if (t === "#pinned") node.pinned = true;
-        else if (/^#(id|link)-/.test(t)) errors.push("line " + ln + ": " + t + " is not understood here; write #node-<n> for the node and #with-, #to-, #from- or #both-<n> for a link");
-        else errors.push("line " + ln + ": unknown tag " + t);
-      });
-      lines.push(node);
-    });
-    const seen = new Map();
-    for (const n of lines) if (n.id !== null) { if (seen.has(n.id)) errors.push("line " + n.ln + ": #node-" + n.id + " is used on line " + seen.get(n.id) + " already"); else seen.set(n.id, n.ln); }
-    if (errors.length) throw new Error(errors.slice(0, 8).join("\n") + (errors.length > 8 ? "\n… " + (errors.length - 8) + " more" : ""));
+    const P = MapFormat.parse(text);
+    if (P.errors.length) throw new Error(P.errors.slice(0, 8).join("\n") + (P.errors.length > 8 ? "\n… " + (P.errors.length - 8) + " more" : ""));
 
-    // groups: colour from the Group line, else the colour the group had, else a free one
-    const legend = {}, colorOf = new Map(), prevByName = new Map(Object.entries(prev.legend).map(([c, nm]) => [slug(nm), c]));
-    const usedColors = new Set([...groups.values()].map(g => g.color).filter(Boolean));
+    // sets: colour from the Set line, else the colour the set had, else a free one
+    const prevColorBySid = new Map(Object.entries(prev.setIds || {}).map(([c, sid]) => [sid, c]));
+    const prevByName = new Map(Object.entries(prev.legend || {}).map(([c, nm]) => [slug(nm), c]));
+    const legend = {}, colorOf = new Map(), stickers = {}, setIds = {}, setRevs = {};
+    const usedColors = new Set(P.sets.map(g => g.color).filter(Boolean));
     const freeColor = () => BRAND.palette.find(c => !usedColors.has(c)) || BRAND.palette[usedColors.size % BRAND.palette.length];
+    const setByKey = new Map(P.sets.map(g => [g.key, g]));
     const keyColor = key => {
       if (colorOf.has(key)) return colorOf.get(key);
-      const g = groups.get(key);
-      let c = g && g.color || prevByName.get(key) || null;
-      if (!c) { c = freeColor(); }
+      const g = setByKey.get(key);
+      let c = g && g.color || (g && g.sid && prevColorBySid.get(g.sid)) || prevByName.get(g ? slug(g.name) : key.replace(/^[gs]:/, "")) || null;
+      if (!c || [...colorOf.values()].includes(c)) c = freeColor();
       usedColors.add(c); colorOf.set(key, c);
-      const name = g ? g.name : key;
+      const name = g ? g.name : key.replace(/^g:/, "");
       if (name) legend[c] = name;
+      if (g && g.sid) { setIds[c] = g.sid; if (g.rev) setRevs[c] = g.rev; }
+      else if (key.startsWith("s:")) setIds[c] = key.slice(2);
+      if (g && g.stickers) stickers[c] = true;
       return c;
     };
-    for (const k of groups.keys()) keyColor(k);
+    for (const g of P.sets) keyColor(g.key);
 
-    // nodes
-    const stickers = {};
-    for (const [k, g] of groups) if (g.stickers) stickers[keyColor(k)] = true;
-    const next = { nodes: [], edges: [], counter: prev.counter, legend, stickers, radialCenter: prev.radialCenter, spacing: prev.spacing, ...(mapTitle ? { title: mapTitle } : {}) };
-    let maxId = Math.max(0, ...prev.nodes.map(n => numOf(n.id)), ...lines.map(n => n.id || 0));
-    const prevById = new Map(prev.nodes.map(n => [numOf(n.id), n]));
-    for (const l of lines) {
-      if (l.id === null) l.id = ++maxId;
-      const old = prevById.get(l.id);
-      next.nodes.push({ id: "n" + l.id, title: l.title, color: l.group ? keyColor(l.group) : BRAND.none, x: l.at ? l.at.x : (old ? old.x : NaN), y: l.at ? l.at.y : (old ? old.y : NaN), pinned: l.pinned, ...(l.note ? { note: l.note } : {}) });
+    // nodes: the internal id of the node it was, by Snowflake or former number; else a new one
+    const next = { nodes: [], edges: [], counter: prev.counter, legend, stickers, setIds, setRevs, meta: P.meta, mapId: P.journalId || prev.mapId, radialCenter: prev.radialCenter, spacing: prev.spacing,
+      ...(P.name ? { title: P.name, nameId: P.nameId || prev.nameId, nameRev: P.nameRev || prev.nameRev } : {}) };
+    const prevBySid = new Map(prev.nodes.filter(n => n.sid).map(n => [n.sid, n]));
+    const prevByNum = new Map(prev.nodes.map(n => [String(n.id).replace(/^n/, ""), n]));
+    let counter = Math.max(prev.counter || 1, ...prev.nodes.map(n => Number(String(n.id).replace(/^n/, "")) + 1 || 0), ...P.nodes.map(n => n.oldNum !== null ? n.oldNum + 1 : 0));
+    const idOf = new Map(); // parse key -> internal id
+    const oldOf = new Map();
+    for (const l of P.nodes) {
+      let old = null, id;
+      if (l.sid && prevBySid.has(l.sid)) old = prevBySid.get(l.sid);
+      else if (!l.sid && l.oldNum !== null && prevByNum.has(String(l.oldNum))) old = prevByNum.get(String(l.oldNum));
+      if (old) id = old.id;
+      else if (l.oldNum !== null && !next.nodes.some(n => n.id === "n" + l.oldNum) && !prev.nodes.some(n => n.id === "n" + l.oldNum)) id = "n" + l.oldNum;
+      else id = "n" + counter++;
+      if (l.key) idOf.set(l.key, id);
+      oldOf.set(id, old);
+      const sets = l.sets.filter(k => k.startsWith("s:") ? true : setByKey.has(k) || true);
+      const color = sets.length ? keyColor(sets[0]) : BRAND.none;
+      const moreSets = sets.slice(1).filter(k => k.startsWith("s:")).map(k => k.slice(2));
+      next.nodes.push({ id, title: l.title, color, x: l.at ? l.at.x : (old ? old.x : NaN), y: l.at ? l.at.y : (old ? old.y : NaN), pinned: l.pinned, ...(l.note ? { note: l.note } : {}),
+        sid: l.sid || (old && old.sid) || undefined, rev: l.rev || (old && old.rev) || undefined, facets: l.facets.length ? l.facets : (old && old.facets) || undefined,
+        ...(moreSets.length ? { moreSets } : {}), ...(l.extra.length ? { extra: l.extra } : {}) });
     }
-    next.counter = Math.max(prev.counter, maxId + 1);
-    const alive = new Set(lines.map(l => l.id));
+    next.counter = Math.max(prev.counter || 1, counter);
+    const alive = new Set(next.nodes.map(n => n.id));
 
     // links, reconciled per pair
-    const relDir = (kind, self, other) => kind === "plain" ? "plain" : kind === "both" ? "both" : kind === "to" ? self + ">" + other : other + ">" + self;
-    const rel = (lk, self) => relDir(lk.kind, self, lk.other) + "|" + (lk.dashed ? "d" : "") + "|" + (lk.label || "");
+    const relDir = (kind, self, other) => kind === "with" ? "plain" : kind === "both" ? "both" : kind === "to" ? self + ">" + other : other + ">" + self;
+    const rel = (lk, self, other) => relDir(lk.kind, self, other) + "|" + (lk.dashed ? "d" : "") + "|" + (lk.label || "");
     const pairKey = (a, b) => a < b ? a + "|" + b : b + "|" + a;
     const before = new Map();
-    for (const e of prev.edges) before.set(pairKey(numOf(e.from), numOf(e.to)), (e.both ? "both" : e.directed ? numOf(e.from) + ">" + numOf(e.to) : "plain") + "|" + (e.dashed ? "d" : "") + "|" + (e.label || ""));
-    const said = new Map(); // pair -> { a: rel|none, b: rel|none } for the two lines
-    const lineOf = new Map(lines.map(l => [l.id, l]));
-    for (const l of lines) for (const lk of l.links) {
-      if (!alive.has(lk.other) || lk.other === l.id) continue;
-      const k = pairKey(l.id, lk.other);
-      if (!said.has(k)) said.set(k, {});
-      said.get(k)[l.id] = rel(lk, l.id);
-    }
+    for (const e of prev.edges) before.set(pairKey(e.from, e.to), (e.both ? "both" : e.directed ? e.from + ">" + e.to : "plain") + "|" + (e.dashed ? "d" : "") + "|" + (e.label || ""));
+    const said = new Map();
+    const lineIds = new Set();
+    P.nodes.forEach((l, i) => {
+      const self = next.nodes[i].id; lineIds.add(self);
+      for (const lk of l.links) {
+        const other = idOf.get(lk.other);
+        if (!other || other === self || !alive.has(other)) continue;
+        const k = pairKey(self, other);
+        if (!said.has(k)) said.set(k, {});
+        said.get(k)[self] = rel(lk, self, other);
+      }
+    });
     const pairs = new Set([...before.keys(), ...said.keys()]);
     for (const k of pairs) {
-      const [a, b] = k.split("|").map(Number);
+      const [a, b] = k.split("|");
       if (!alive.has(a) || !alive.has(b)) continue;
       const pv = before.get(k) || "none", sd = said.get(k) || {};
-      const ra = lineOf.has(a) ? (sd[a] || "none") : pv, rb = lineOf.has(b) ? (sd[b] || "none") : pv;
+      const ra = lineIds.has(a) ? (sd[a] || "none") : pv, rb = lineIds.has(b) ? (sd[b] || "none") : pv;
       const changed = [ra, rb].filter(r => r !== pv);
       const r = changed.length ? changed[0] : pv;
       if (r === "none") continue;
       const [dir, sty, label] = r.split("|"), extra = Object.assign({}, sty === "d" ? { dashed: true } : {}, label ? { label } : {});
-      if (dir === "plain") next.edges.push(Object.assign({ id: "e" + k, from: "n" + a, to: "n" + b, directed: false }, extra));
-      else if (dir === "both") next.edges.push(Object.assign({ id: "e" + k, from: "n" + a, to: "n" + b, directed: true, both: true }, extra));
-      else { const [f, t] = dir.split(">"); next.edges.push(Object.assign({ id: "e" + k, from: "n" + f, to: "n" + t, directed: true }, extra)); }
+      if (dir === "plain") next.edges.push(Object.assign({ id: "e" + k, from: a, to: b, directed: false }, extra));
+      else if (dir === "both") next.edges.push(Object.assign({ id: "e" + k, from: a, to: b, directed: true, both: true }, extra));
+      else { const [f, t] = dir.split(">"); next.edges.push(Object.assign({ id: "e" + k, from: f, to: t, directed: true }, extra)); }
     }
     // nodes without a position: beside their neighbours, else near the centre
     for (const n of next.nodes) {
@@ -2760,6 +2963,12 @@
       const base = nb.length ? { x: nb.reduce((s, m) => s + m.x, 0) / nb.length, y: nb.reduce((s, m) => s + m.y, 0) / nb.length } : { x: CX, y: CY };
       n.x = base.x + 160 + Math.random() * 60; n.y = base.y + 40 + Math.random() * 60;
     }
+    // Snowflakes for what has none yet; a node whose line differs from the one it had gets a
+    // new revision, unless the text brought a newer one.
+    ensureIds(next);
+    const prevSigs = new Map(prev.nodes.filter(n => n.sid && n.sig).map(n => [n.sid, n.sig]));
+    for (const n of next.nodes) { const o = prevBySid.get(n.sid); if (o && o.rev && n.rev && n.rev !== o.rev) prevSigs.delete(n.sid); }
+    bumpRevs(next, prevSigs);
     return next;
   }
 
