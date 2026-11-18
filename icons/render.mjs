@@ -1,6 +1,5 @@
 // Renders the app icons from icons/src/icon.html into icons/<theme>-<size>.png and the link
-// preview from icons/src/og.html into icons/<theme>-og.png, for both
-// themes in brand.json. Needs Chrome and puppeteer-core (from test/: npm install there).
+// preview from icons/src/og.html into icons/<theme>-og.png, for the theme in brand.json. Needs Chrome and puppeteer-core (from test/: npm install there).
 // Usage: node icons/render.mjs
 import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
@@ -14,7 +13,7 @@ const b = await puppeteer.launch({ executablePath: process.env.CHROME || "/usr/b
 const p = await b.newPage();
 for (const t of themes) for (const s of [32, 180, 192, 512]) {
   await p.setViewport({ width: s, height: s });
-  await p.goto(`file://${join(here, "src", "icon.html")}?t=${t}&s=${s}`);
+  await p.goto(`file://${join(here, "src", "icon.html")}?s=${s}`);
   await p.evaluate(() => document.fonts.ready);
   await (await p.$("#icon")).screenshot({ path: join(here, `${t}-${s}.png`) });
   console.log(`icons/${t}-${s}.png`);
@@ -22,7 +21,7 @@ for (const t of themes) for (const s of [32, 180, 192, 512]) {
 // the link preview, 1200 x 630
 for (const t of themes) {
   await p.setViewport({ width: 1200, height: 630 });
-  await p.goto(`file://${join(here, "src", "og.html")}?t=${t}`);
+  await p.goto(`file://${join(here, "src", "og.html")}`);
   await p.evaluate(() => document.fonts.ready);
   await p.screenshot({ path: join(here, `${t}-og.png`) });
   console.log(`icons/${t}-og.png`);

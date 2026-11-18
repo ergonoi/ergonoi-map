@@ -9,7 +9,7 @@ const p = await ctx.newPage(); p.on("pageerror", e => errs.push(e.message));
 await p.setViewport({ width: 1280, height: 800, deviceScaleFactor: 2 });
 await p.goto(process.env.MAP_URL); await sleep(1200);
 check(await p.evaluate(() => !document.getElementById("empty").classList.contains("hidden") && window.__map.state().nodes.length === 0), "fresh browser: empty map, example offered, nothing loaded");
-check(await p.evaluate(() => localStorage.getItem("outheis-map") === null), "nothing written on open");
+check(await p.evaluate(() => localStorage.getItem("ergonoi-map") === null), "nothing written on open");
 await p.click("#emptyDemo"); await sleep(1500);
 const t1 = await p.evaluate(() => window.__map.toText());
 console.log(t1.split("\n").slice(0, 7).join("\n"));
@@ -53,7 +53,7 @@ await p.screenshot({ path: OUT + "/map-after-text.png" });
 // unreadable data kept aside
 const p2 = await ctx.newPage(); p2.on("pageerror", e => errs.push(e.message));
 await p2.evaluate(() => 0);
-await p.evaluate(() => localStorage.setItem("outheis-map", "{broken"));
+await p.evaluate(() => localStorage.setItem("ergonoi-map", "{broken"));
 await p2.goto(process.env.MAP_URL); await sleep(800);
-check(await p2.evaluate(() => localStorage.getItem("outheis-map") === "{broken" && Object.keys(localStorage).some(k => k.startsWith("outheis-map.unreadable-"))), "unreadable data is kept, not overwritten");
+check(await p2.evaluate(() => localStorage.getItem("ergonoi-map") === "{broken" && Object.keys(localStorage).some(k => k.startsWith("ergonoi-map.unreadable-"))), "unreadable data is kept, not overwritten");
 console.log(errs.length ? errs : "no errors"); await b.close();

@@ -13,7 +13,7 @@ const order = () => p.evaluate(() => [...document.querySelectorAll("#side [data-
 const o1 = await order();
 await p.click('#side [data-gc="#2B8A3E"]'); await sleep(300);
 const n = await p.evaluate(() => [...document.querySelectorAll("#pop .opt")].filter(o => o.querySelector(".ln")).length + 1); console.log("options", n);
-check(n === 14 - 4 + 1, "10 free colours and Other colour …");
+check(n === 14 - 4 + 1, "10 free colours and Other colour");
 await p.screenshot({ path: OUT + "/map4-colours.png" });
 await p.evaluate(() => [...document.querySelectorAll("#pop .opt")].find(o => o.textContent === "Teal").click()); await sleep(300);
 check(JSON.stringify(await order()) === JSON.stringify(o1), "group keeps its place after recolouring");

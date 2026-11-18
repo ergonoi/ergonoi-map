@@ -1,5 +1,5 @@
 // Runs the browser tests (*.test.mjs), each in its own Node process, against a fresh build
-// of dist/outheis-map.html. Usage: node run.mjs [part of a file name …]
+// of dist/ergonoi-map.html. Usage: node run.mjs [part of a file name …]
 // Needs Python 3 (build) and Chrome or Chromium (CHROME=/path/to/chrome).
 import { readdirSync, mkdtempSync } from "node:fs";
 import { execFileSync, spawnSync } from "node:child_process";
@@ -12,7 +12,7 @@ const only = process.argv.slice(2);
 const files = readdirSync(here).filter(f => f.endsWith(".test.mjs")).sort()
   .filter(f => !only.length || only.some(o => f.includes(o)));
 execFileSync("python3", [join(root, "build.py")], { stdio: "ignore" });
-const env = { ...process.env, MAP_URL: "file://" + join(root, "dist/outheis-map.html"), OUT: mkdtempSync(join(tmpdir(), "map-test-")) };
+const env = { ...process.env, MAP_URL: "file://" + join(root, "dist/ergonoi-map.html"), OUT: mkdtempSync(join(tmpdir(), "map-test-")) };
 let bad = 0;
 for (const f of files) {
   const t0 = Date.now();

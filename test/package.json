@@ -1,8 +1,8 @@
 {
-  "name": "outheis-map-tests",
+  "name": "ergonoi-map-tests",
   "private": true,
   "type": "module",
-  "description": "Browser tests of outheis-map in Chrome",
+  "description": "Browser tests of ergonoi Map in Chrome",
   "scripts": { "test": "node run.mjs" },
   "dependencies": { "puppeteer-core": "^23.11.1" }
 }

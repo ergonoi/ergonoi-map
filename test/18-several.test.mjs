@@ -1,5 +1,5 @@
 // Selecting several nodes and setting their group at once: a frame with Shift (desktop),
-// holding a node (touch), all matches of the search; in both themes.
+// holding a node (touch), all matches of the search.
 const OUT = process.env.OUT || ".";
 import puppeteer from "puppeteer-core";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -8,16 +8,15 @@ const b = await puppeteer.launch({ executablePath: process.env.CHROME || "/usr/b
 const centres = p => p.evaluate(() => [...document.querySelectorAll(".node")].filter(e => e.getBoundingClientRect().width).map(e => { const r = e.getBoundingClientRect(); return { id: e.dataset.nid, x: r.left + r.width / 2, y: r.top + r.height / 2, l: r.left, t: r.top, r: r.right, b: r.bottom }; }));
 const state = p => p.evaluate(() => window.__map.state());
 const selected = p => p.evaluate(() => [...document.querySelectorAll(".node.sel")].map(e => e.dataset.nid));
-for (const ergo of [false, true]) for (const phone of [false, true]) {
-  const tag = (phone ? "phone" : "desk") + (ergo ? "-ergonoi" : "");
+for (const phone of [false, true]) {
+  const tag = phone ? "phone" : "desk";
   const p = await b.newPage(); const errs = []; p.on("pageerror", e => errs.push(e.message));
   if (phone) await p.emulate({ viewport: { width: 390, height: 760, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }, userAgent: "Mozilla/5.0 (iPhone)" }); else await p.setViewport({ width: 1400, height: 850 });
   await p.goto(process.env.MAP_URL); await sleep(800);
-  await p.evaluate(e => { localStorage.clear(); if (e) { document.getElementById("btnSettings").click(); document.getElementById("setErgo").click(); document.getElementById("dlgSettings").close(); } }, ergo);
+  await p.evaluate(() => localStorage.clear());
   await p.reload(); await sleep(800);
   await p.evaluate(() => document.getElementById("setDemo").click()); await sleep(600);
   await p.keyboard.press("Escape"); await sleep(200);
-  check(await p.evaluate(e => document.documentElement.classList.contains("ergonoi") === e, ergo), tag + ": theme as set");
   if (!phone) {
     const cs = (await centres(p)).sort((a, b) => a.x - b.x).slice(0, 3);
     const x1 = Math.min(...cs.map(c => c.l)) - 12, y1 = Math.min(...cs.map(c => c.t)) - 12, x2 = Math.max(...cs.map(c => c.r)) + 12, y2 = Math.max(...cs.map(c => c.b)) + 12;

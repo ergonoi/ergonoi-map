@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="ergonoi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -10,11 +10,8 @@
 <style>
   /* ======================================================================
      BRAND — everything that names or colours the product lives here.
-     A rebrand replaces this block and the BRAND object in the script.
      ====================================================================== */
   @font-face { font-family:"Inter"; font-weight:100 900; font-display:swap; src:url(data:font/woff2;base64,@@FONT:inter-latin-wght@@) format("woff2"); unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
-  @font-face { font-family:"Inter"; font-weight:100 900; font-display:swap; src:url(data:font/woff2;base64,@@FONT:inter-greek-wght@@) format("woff2"); unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF; }
-  @font-face { font-family:"Inter"; font-weight:100 900; font-display:swap; src:url(data:font/woff2;base64,@@FONT:inter-greek-ext-wght@@) format("woff2"); unicode-range:U+1F00-1FFF; }
   @font-face { font-family:"IBM Plex Sans"; font-weight:100 700; font-display:swap; src:url(data:font/woff2;base64,@@FONT:ibm-plex-sans-variable@@) format("woff2"); }
   @font-face { font-family:"IBM Plex Mono"; font-weight:400; font-display:swap; src:url(data:font/woff2;base64,@@FONT:ibm-plex-mono-latin-400@@) format("woff2"); }
   /* Mona Sans Mono Bold (SIL OFL, github/mona-sans), Latin only: the ergonoi wordmark. */
@@ -30,17 +27,17 @@
     --header-bg:#97EAD2;     /* header surface */
     --header-fg:#1A1A1A;
     --header-rule:#1A1A1A;
-    --fg:#1A1A1A; --fg2:#4A4646; --muted:#7A7676;
+    --fg:#1A1A1A; --fg2:#4A4646; --muted:#767272;
     --line:#B8B4B4; --hover:#F4F3F3;
     --action:#C490D1;        /* secondary buttons */
     --action-fg:#1A1A1A;
     --action-primary:#460A46;/* primary buttons */
     --ok:#218380;            /* apply, active field */
     --warn:#FFB400;          /* notices, crossings */
-    --danger:#FF2E00;        /* destructive options */
+    --danger:#D42600;        /* destructive options (design contract 3) */
     --select:#2B3BD6;        /* selected nodes, links being drawn */
   }
-  /* ergonoi theme (as in outheis-agenda, ui.md 2.10): the name ergonoi Map, a light Wisteria
+  /* ergonoi look (as in ergonoi Agenda, design contract 34): the name ergonoi Map, a light Wisteria
      header, grey buttons; only the word ergonoi is set as on ergonoi.com. */
   html.ergonoi { --header-bg:#E2C8E8; --header-rule:var(--line); --action:#EFEEEE; }
   html.ergonoi button.primary { background:#EFEEEE; border:1px solid var(--fg); color:var(--fg); font-weight:500; }
@@ -56,6 +53,11 @@
   button.sec { background:var(--action); border-color:var(--action); color:var(--action-fg); }
   button.primary { background:var(--action-primary); border-color:var(--action-primary); color:#fff; }
   button.ghost { color:var(--fg2); }
+  /* Buttons with a label (design contract 8): the grey surface, no frame; Primary adds the ink
+     frame, Danger has the danger frame and no surface. */
+  #det .acts button, #det .more button, dialog .btnrow button, #tools button { background:var(--action); border:1px solid var(--action); }
+  #det .acts button.primary, dialog .btnrow button.primary { border-color:var(--fg); }
+  #det .acts button.danger { background:transparent; }
   .hidden { display:none !important; }
   /* Touch screens: iOS zooms the page into any field with text under 16 px when it gets the
      focus, and the page stays zoomed. */
@@ -64,35 +66,35 @@
   /* Layout (ui concept of the agenda, ui.md 1a): a header with one task; groups and file
      in a side panel (a drawer below 1100 px); the chosen node in a detail pane on the right
      (a sheet from below on narrow screens); Map and Text at the bottom on phones. */
-  :root { --hh:60px; --sl:0px; --sr:0px; --bb:0px; --side:#F8F7F7; }
+  :root { --hh:60px; --sl:0px; --sr:0px; --bb:0px; --side:#FFFFFF; }
   header { position:fixed; top:0; left:0; right:0; z-index:10; background:var(--header-bg); border-bottom:.5px solid var(--header-rule); color:var(--header-fg); --fg:var(--header-fg); --fg2:var(--header-fg); --muted:#4A4646; }
   header .row { display:flex; align-items:center; gap:0 4px; height:60px; padding:0 8px; }
   button.ib { border:0; min-width:var(--tap); padding:0 8px; display:inline-flex; align-items:center; justify-content:center; color:var(--fg); }
   #titleBtn { border:0; padding:0 8px; display:inline-flex; align-items:center; gap:6px; text-align:left; color:var(--fg); min-width:0; }
   #titleBtn .vwrap { display:flex; flex-direction:column; line-height:1.1; min-width:0; }
-  #titleBtn .brand { font:400 11px var(--font-mark); letter-spacing:.02em; color:#2F5F55; }
-  #mapName { font:600 21px var(--font-mark); letter-spacing:-.01em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:52vw; }
+  #titleBtn .brand { font:400 12px var(--font-mark); letter-spacing:.02em; color:#2F5F55; }
+  #mapName { font:600 22px var(--font-mark); letter-spacing:-.01em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:52vw; }
   #titleBtn svg { flex:none; margin-top:12px; }
-  #status { display:flex; align-items:center; gap:0 8px; font-size:13px; color:var(--muted); margin:0 auto 0 16px; white-space:nowrap; overflow:hidden; }
+  #status { display:flex; align-items:center; gap:0 8px; font-size:14px; color:var(--muted); margin:0 auto 0 16px; white-space:nowrap; overflow:hidden; }
   #status .dot { width:10px; height:10px; border-radius:50%; background:var(--ok); box-shadow:0 0 0 4px rgba(33,131,128,.18); flex:none; }
   #status .dot.dirty { background:var(--warn); box-shadow:0 0 0 4px rgba(255,180,0,.2); }
-  #stFile button { min-height:26px; padding:0 8px; font-size:13px; border-color:var(--header-fg); }
+  #stFile button { min-height:32px; padding:0 8px; font-size:14px; border-color:var(--header-fg); }
   .vtabs { display:flex; align-items:stretch; height:60px; margin-right:12px; }
   button.tab { border:0; border-bottom:2px solid transparent; border-radius:0; color:var(--muted); padding:0 12px; font-size:17px; min-height:0; }
   button.tab[aria-pressed="true"] { color:var(--fg); border-bottom-color:var(--fg); }
-  #btnAdd { min-height:38px; padding:0 14px; border:.5px solid var(--header-fg); background:transparent; color:var(--header-fg); display:inline-flex; align-items:center; gap:6px; margin-right:4px; }
+  #btnAdd { min-height:44px; padding:0 16px; border:1px solid var(--action); background:var(--action); color:var(--header-fg); display:inline-flex; align-items:center; gap:6px; margin-right:4px; }
   #btnAdd svg { display:none; }
   /* Side panel */
   #side { position:fixed; z-index:19; top:0; bottom:0; left:0; width:min(300px, 86vw); background:var(--page); border-right:.5px solid var(--line); overflow-y:auto; padding:12px 0 40px; transform:translateX(-102%); transition:transform .2s; }
   #side.open { transform:none; }
   #sdim { position:fixed; inset:0; z-index:18; background:rgba(26,26,26,.3); }
-  #side h3 { display:flex; align-items:center; gap:8px; font-size:11px; letter-spacing:1.2px; text-transform:uppercase; color:var(--muted); font-weight:500; margin:16px 20px 4px; }
+  #side h3 { display:flex; align-items:center; gap:8px; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--fg2); font-weight:500; margin:16px 20px 4px; }
   #side h3 button { margin-left:auto; min-height:28px; padding:0 8px; font-size:12px; letter-spacing:0; text-transform:none; }
   /* A group: its colour (tap: choose another), its name (tap: edit in place), the number of
      nodes, and an eye that hides or shows it (press and hold: only this group). */
-  #side .grp { display:flex; align-items:center; gap:2px; min-height:44px; padding:0 6px 0 14px; font-size:16px; color:var(--fg); }
+  #side .grp { display:flex; align-items:center; gap:2px; min-height:44px; padding:0 6px 0 14px; font-size:17px; color:var(--fg); }
   #side .grp .swb { border:0; min-width:0; min-height:var(--tap); padding:0 4px; display:inline-flex; align-items:center; background:transparent; }
-  #side .grp .gn { flex:1; min-width:0; font:inherit; font-size:16px; min-height:36px; border:0; border-bottom:.5px solid transparent; background:transparent; color:var(--fg); outline:none; padding:0 2px; cursor:text; }
+  #side .grp .gn { flex:1; min-width:0; font:inherit; font-size:17px; min-height:44px; border:0; border-bottom:.5px solid transparent; background:transparent; color:var(--fg); outline:none; padding:0 2px; cursor:text; }
   #side .grp .gn:hover { border-bottom-color:var(--line); }
   #side .grp .gn:focus { border-bottom-color:var(--fg); }
   #side .grp span.gn { display:flex; align-items:center; cursor:default; }
@@ -100,29 +102,29 @@
   #side .grp.off .sw, #side .grp.off .gn, #side .grp.off .n { opacity:var(--off); }
   #side .grp.off .eye { color:var(--muted); }
   /* Groups are marked with a vertical colour stick, as in the summaries (title menu, links). */
-  #side .grp .sw, #side .gedit .sw { width:6px; height:18px; border-radius:1px; flex:none; display:block; }
+  #side .grp .sw, #side .gedit .sw { width:6px; height:18px; border-radius:0; flex:none; display:block; }
   #side .grp .swb { min-width:28px !important; justify-content:center; }
   #side .grp .n { margin-left:auto; color:var(--muted); font-size:12px; min-width:22px; text-align:right; padding-right:4px; }
   #side .grp .nameless { font-style:italic; color:var(--muted); }
   #side .gedit { display:flex; align-items:center; gap:12px; padding:0 20px; min-height:44px; }
   #side .gedit .swb { border:0; min-width:0; min-height:var(--tap); padding:0 4px; display:inline-flex; align-items:center; }
-  #side .gedit input { flex:1; min-width:0; font:inherit; font-size:16px; min-height:40px; border:0; border-bottom:.5px solid var(--line); background:transparent; color:var(--fg); outline:none; padding:0 2px; }
+  #side .gedit input { flex:1; min-width:0; font:inherit; font-size:17px; min-height:40px; border:0; border-bottom:.5px solid var(--line); background:transparent; color:var(--fg); outline:none; padding:0 2px; }
   #side .gedit input:focus { border-bottom-color:var(--fg); }
-  #side .act { display:block; width:100%; min-height:40px; padding:0 20px; border:0; border-radius:0; text-align:left; font-size:15px; color:var(--ok); }
+  #side .act { display:block; width:100%; min-height:44px; padding:0 20px; border:0; border-radius:0; text-align:left; font-size:15px; color:var(--fg); }
   #side .row2 { display:flex; flex-wrap:wrap; gap:5px; padding:3px 16px 3px 20px; }
-  #side .row2 button { min-height:32px; padding:0 7px; font-size:13px; }
-  #side .mrow { display:flex; align-items:center; gap:14px; width:100%; min-height:44px; padding:0 20px; border:0; border-radius:0; text-align:left; font-size:16px; color:var(--fg); }
+  #side .row2 button { min-height:32px; padding:0 7px; font-size:14px; }
+  #side .mrow { display:flex; align-items:center; gap:14px; width:100%; min-height:44px; padding:0 20px; border:0; border-radius:0; text-align:left; font-size:17px; color:var(--fg); }
   #side .mrow svg { width:20px; height:20px; color:var(--fg2); flex:none; }
   #side .mrow .r { margin-left:auto; color:var(--muted); font-size:14px; max-width:50%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   #side .sepl { border-top:.5px solid var(--line); margin:10px 0; }
-  #side .hint { font-size:13px; color:var(--muted); padding:4px 20px; margin:0; }
+  #side .hint { font-size:14px; color:var(--muted); padding:4px 20px; margin:0; }
   #side .mrow .swt { flex:none; width:30px; height:18px; border-radius:9px; background:#DAD7D7; position:relative; margin-left:auto; }
   #side .mrow .r + .swt { margin-left:10px; }
   #side .mrow .swt::after { content:""; position:absolute; top:2px; left:2px; width:14px; height:14px; border-radius:50%; background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.25); transition:left .15s; }
   #side .mrow .swt.on { background:var(--ok); }
   #side .mrow .swt.on::after { left:14px; }
   #side .mrow.spc .pm { margin-left:auto; display:flex; gap:6px; }
-  #side .mrow.spc .pm button { min-height:30px; min-width:34px; padding:0; display:inline-flex; align-items:center; justify-content:center; color:var(--fg2); }
+  #side .mrow.spc .pm button { min-height:32px; min-width:32px; padding:0; display:inline-flex; align-items:center; justify-content:center; color:var(--fg2); }
   #side .srow { display:flex; align-items:center; gap:10px; width:100%; min-height:38px; padding:0 16px 0 20px; border:0; border-radius:0; text-align:left; font-size:15px; color:var(--fg); }
   #side .srow .n { margin-left:auto; color:var(--muted); font-size:12px; }
   #side .srow .swt { margin-left:auto; flex:none; width:30px; height:18px; border-radius:9px; background:#DAD7D7; position:relative; transition:background .15s; }
@@ -138,15 +140,15 @@
   #det .kv .dir:hover { border-color:var(--fg2); }
   #det .kv .dir svg { width:26px; height:16px; }
   /* Detail of the chosen node */
-  #det { position:fixed; z-index:16; left:0; right:0; bottom:0; max-height:62vh; overflow-y:auto; background:var(--page); border-radius:16px 16px 0 0; box-shadow:0 -8px 30px rgba(0,0,0,.16); padding:8px 0 calc(20px + env(safe-area-inset-bottom)); }
+  #det { position:fixed; z-index:16; left:0; right:0; bottom:0; max-height:62vh; overflow-y:auto; background:var(--page); border-radius:8px 8px 0 0; box-shadow:0 -8px 30px rgba(0,0,0,.16); padding:8px 0 calc(20px + env(safe-area-inset-bottom)); }
   #det .grab { width:40px; height:5px; border-radius:3px; background:var(--line); margin:0 auto 6px; }
   #det .dh { display:flex; align-items:flex-start; gap:8px; padding:6px 12px 10px 20px; border-bottom:.5px solid var(--line); }
   #det .dh .tw { flex:1; min-width:0; }
-  #det .cap { font-size:11px; letter-spacing:1.2px; text-transform:uppercase; color:var(--muted); margin-bottom:2px; }
+  #det .cap { font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--fg2); margin-bottom:2px; }
   #det .hrow { display:flex; align-items:center; gap:10px; }
   #det .hrow .stk { border:0; min-width:0; min-height:var(--tap); padding:0 4px 0 0; display:inline-flex; align-items:center; background:transparent; }
-  #det .hrow .stk i { display:block; width:6px; height:22px; border-radius:1px; }
-  #det .dh input { width:100%; font:600 20px var(--font-head); border:0; border-bottom:.5px solid transparent; background:transparent; color:var(--fg); outline:none; padding:2px 0; cursor:text; }
+  #det .hrow .stk i { display:block; width:6px; height:22px; border-radius:0; }
+  #det .dh input { width:100%; min-height:44px; font:600 22px var(--font-head); border:0; border-bottom:.5px solid transparent; border-radius:0; background:transparent; color:var(--fg); outline:none; padding:0; cursor:text; }
   #det .dh input:hover { border-bottom-color:var(--line); }
   /* a clear button in the name and the note, shown while the field has focus */
   #det .fwrap { position:relative; display:block; flex:1; min-width:0; }
@@ -160,27 +162,27 @@
   #det .dh .sub { color:var(--muted); font-size:14px; }
   #det .dh .x { border:0; min-width:var(--tap); font-size:22px; color:var(--fg2); }
   #det .kv { display:grid; grid-template-columns:88px 1fr; padding:0 20px; }
-  #det .kv > div { min-height:44px; display:flex; align-items:center; border-bottom:.5px solid #EEE; font-size:16px; }
+  #det .kv > div { min-height:44px; display:flex; align-items:center; border-bottom:.5px solid #EEE; font-size:17px; }
   #det .kv .k { color:var(--muted); font-size:14px; }
-  #det .kv button.v { border:0; padding:0; min-height:44px; display:flex; align-items:center; gap:10px; text-align:left; width:100%; border-radius:0; font-size:16px; }
-  #det .kv .ln { width:5px; height:14px; border-radius:1px; flex:none; }
+  #det .kv button.v { border:0; padding:0; min-height:44px; display:flex; align-items:center; gap:10px; text-align:left; width:100%; border-radius:0; font-size:17px; }
+  #det .kv .ln { width:5px; height:14px; border-radius:0; flex:none; }
   /* Vertical colour sticks: the group of a linked node, or the groups of a selection. */
   .vst { display:inline-flex; gap:2px; flex:none; }
-  .vst i { width:5px; height:14px; border-radius:1px; display:block; }
+  .vst i { width:5px; height:14px; border-radius:0; display:block; }
   #det h4 { font:600 15px var(--font-head); margin:16px 20px 6px; }
   #det textarea { display:block; width:calc(100% - 40px); margin:0 20px; min-height:70px; font:inherit; font-size:15px; line-height:1.45; padding:8px 10px; border:.5px solid var(--line); border-radius:6px; background:transparent; color:var(--fg); resize:vertical; outline:none; }
   #det textarea:focus { border-color:var(--fg2); }
   #det .acts { display:flex; flex-wrap:wrap; gap:8px; padding:16px 20px 4px; }
-  #det .acts button { min-height:40px; }
+  #det .acts button { min-height:44px; }
   #det .acts .danger { color:var(--danger); border-color:var(--danger); }
   #det .more { display:flex; flex-wrap:wrap; gap:8px; padding:8px 20px 0; }
-  #det .more button { min-height:32px; font-size:13px; padding:0 10px; color:var(--fg2); }
+  #det .more button { min-height:44px; font-size:15px; padding:0 14px; color:var(--fg); }
   #det .empty { color:var(--muted); font-size:15px; padding:24px 20px; }
   /* Tools on the canvas (Arrange, Fit) below 1100 px */
   #tools { position:fixed; z-index:9; right:14px; bottom:calc(var(--bb) + 16px); display:flex; flex-direction:column; gap:8px; }
-  #tools button { background:var(--page); border:.5px solid var(--fg2); border-radius:8px; min-height:40px; min-width:44px; padding:0 12px; display:inline-flex; align-items:center; justify-content:center; font-size:14px; }
+  #tools button { background:var(--page); border:.5px solid var(--fg2); border-radius:6px; min-height:44px; min-width:44px; padding:0 12px; display:inline-flex; align-items:center; justify-content:center; font-size:14px; }
   /* Bottom bar on phones */
-  #bbar { position:fixed; z-index:9; left:0; right:0; bottom:0; display:none; grid-template-columns:1fr 1fr 1fr; background:#FBFAFA; border-top:.5px solid var(--line); padding:6px 0 calc(6px + env(safe-area-inset-bottom)); }
+  #bbar { position:fixed; z-index:9; left:0; right:0; bottom:0; display:none; grid-template-columns:1fr 1fr 1fr; background:var(--page); border-top:.5px solid var(--line); padding:6px 0 calc(6px + env(safe-area-inset-bottom)); }
   #bbar button { border:0; display:flex; flex-direction:column; align-items:center; gap:2px; font:500 12px var(--font-mark); color:var(--muted); min-height:48px; }
   #bbar button[aria-pressed="true"] { color:var(--ok); }
   html.ergonoi #bbar button[aria-pressed="true"] { color:var(--fg); font-weight:600; } /* as in ergonoi Agenda: colour only where it points to something */
@@ -190,7 +192,7 @@
     #bbar { display:grid; }
     header .vtabs, #status .txt { display:none; }
     #status { margin-left:auto; margin-right:8px; }
-    #btnAdd { border:0; min-width:var(--tap); padding:0; margin:0; }
+    #btnAdd { border:0; min-width:var(--tap); padding:0; margin:0; background:transparent; }
     #btnAdd span { display:none; } #btnAdd svg { display:block; }
     #btnSettings { display:none; }
   }
@@ -214,7 +216,7 @@
   #hsearch.hidden { display:none; }
   #searchQ { flex:1; min-width:0; font:inherit; font-size:17px; min-height:40px; padding:0 4px; border:0; border-bottom:1px solid var(--header-fg); background:transparent; color:var(--header-fg); outline:none; }
   #searchQ::-webkit-search-cancel-button { display:none; }
-  #searchCount { flex:none; font-size:13px; color:var(--fg2); min-width:4.5em; text-align:right; padding:0 4px; white-space:nowrap; }
+  #searchCount { flex:none; font-size:14px; color:var(--fg2); min-width:4.5em; text-align:right; padding:0 4px; white-space:nowrap; }
   header.searching .row > :not(#hsearch):not(#btnMenu) { display:none !important; }
   /* Several nodes at once (README, Selecting several): on a touch screen the header shows the
      selection and its group; a frame drawn with Shift selects with the mouse. */
@@ -241,8 +243,8 @@
   #lvArcs path { fill:none; stroke:var(--select); stroke-width:1.6; stroke-opacity:.55; }
   #lvArcs path.tmp { stroke-opacity:1; stroke-width:2; stroke-dasharray:5 4; }
   .lvc { width:220px; flex:none; }
-  .lvh { display:flex; align-items:center; gap:8px; width:100%; min-height:40px; padding:0 4px; border:0; border-bottom:.5px solid var(--line); border-radius:0; background:var(--page); font-weight:600; font-size:14px; text-align:left; position:sticky; top:0; z-index:3; }
-  .lvh i { flex:none; width:4px; height:16px; border-radius:1px; }
+  .lvh { display:flex; align-items:center; gap:8px; width:100%; min-height:44px; padding:0 4px; border:0; border-bottom:.5px solid var(--line); border-radius:0; background:var(--page); font-weight:600; font-size:14px; text-align:left; position:sticky; top:0; z-index:3; }
+  .lvh i { flex:none; width:4px; height:16px; border-radius:0; }
   .lvh .lvt { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .lvh .lvk { font-weight:400; }
   .lvc.fold { width:36px; }
@@ -253,12 +255,12 @@
   .lvr { position:relative; display:flex; align-items:center; gap:8px; min-height:42px; padding:0 8px; border-bottom:.5px solid color-mix(in srgb, var(--line) 45%, var(--page)); font-size:15px; line-height:1.3; cursor:default; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
   .lvr .lvn { flex:1; min-width:0; overflow-wrap:anywhere; padding:6px 0; }
   .lvk { color:var(--muted); font-size:12px; flex:none; }
-  .lvr.sel { box-shadow:inset 0 0 0 2px var(--select); border-radius:4px; }
+  .lvr.sel { box-shadow:inset 0 0 0 2px var(--select); border-radius:6px; }
   .lvr.tgt { background:color-mix(in srgb, var(--select) 10%, var(--page)); border-radius:4px; }
   .lvr.dim { opacity:.35; }
   .lvr input { flex:1; min-width:0; font:inherit; border:0; border-bottom:1px solid var(--fg); background:transparent; color:var(--fg); outline:none; padding:4px 0; }
   .lvdot { position:absolute; right:-9px; top:50%; width:16px; height:16px; margin-top:-8px; border-radius:50%; background:var(--select); border:2px solid var(--page); cursor:crosshair; touch-action:none; z-index:4; }
-  .lvadd { display:block; width:100%; min-height:40px; padding:0 8px; border:0; border-radius:0; text-align:left; font-size:14px; color:var(--ok); }
+  .lvadd { display:block; width:100%; min-height:44px; padding:0 8px; border:0; border-radius:0; text-align:left; font-size:15px; color:var(--fg); }
   .lvnew { width:150px; flex:none; min-height:40px; border:1px dashed var(--line); color:var(--fg2); font-size:14px; }
   .lvnewg { width:220px; flex:none; display:flex; gap:6px; align-items:center; border-bottom:1px solid var(--fg); }
   .lvnewg input { flex:1; min-width:0; font:inherit; font-size:14px; border:0; background:transparent; color:var(--fg); outline:none; padding:8px 2px; }
@@ -270,8 +272,8 @@
        its name, the arrow opens its details. */
     #lvTabs { display:flex; gap:6px; overflow-x:auto; padding:8px 12px; border-bottom:.5px solid var(--line); background:var(--page); scrollbar-width:none; }
     #lvTabs::-webkit-scrollbar { display:none; }
-    #lvTabs button { flex:none; display:inline-flex; align-items:center; gap:6px; min-height:36px; padding:0 12px; border-radius:18px; font-size:14px; color:var(--fg2); white-space:nowrap; }
-    #lvTabs button i { width:4px; height:14px; border-radius:1px; }
+    #lvTabs button { flex:none; display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 12px; border-radius:6px; font-size:14px; color:var(--fg2); white-space:nowrap; }
+    #lvTabs button i { width:4px; height:14px; border-radius:0; }
     #lvTabs button[aria-current="true"] { color:var(--fg); border-color:var(--fg); font-weight:500; }
     #lvScroll { top:53px; }
     .lvh { display:none; } /* the tab above names the column */
@@ -282,14 +284,14 @@
     #lvCols { gap:16px; padding:10px 16px 96px; }
     .lvc { width:calc(100vw - 32px); scroll-snap-align:center; }
     .lvc.fold { width:calc(100vw - 32px); } .lvc.fold .lvr, .lvc.fold .lvadd { display:flex; } .lvc.fold .lvadd { display:block; }
-    .lvc.fold .lvh { flex-direction:row; min-height:40px; padding:0 4px; border:0; border-bottom:.5px solid var(--line); } .lvc.fold .lvh .lvt { writing-mode:horizontal-tb; }
+    .lvc.fold .lvh { flex-direction:row; min-height:44px; padding:0 4px; border:0; border-bottom:.5px solid var(--line); } .lvc.fold .lvh .lvt { writing-mode:horizontal-tb; }
     .lvnew, .lvnewg { width:calc(100vw - 32px); scroll-snap-align:center; }
     .lvdot { display:none; }
     .lvr { min-height:var(--tap); }
   }
   #textView { position:absolute; top:var(--hh); left:var(--sl); right:var(--sr); bottom:var(--bb); display:flex; flex-direction:column; background:var(--page); }
   #textView .tbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:8px 16px; border-bottom:.5px solid var(--line); }
-  #textView .tbar .hint { font-size:13px; color:var(--muted); margin-right:auto; }
+  #textView .tbar .hint { font-size:14px; color:var(--muted); margin-right:auto; }
   #textView .tmsg { padding:6px 16px; font-size:14px; border-left:3px solid var(--warn); margin:8px 16px 0; }
   #mapText { flex:1; width:100%; border:0; resize:none; outline:none; padding:12px 16px 40px; font:14px/1.6 var(--font-mono); color:var(--fg); background:var(--page); white-space:pre; overflow:auto; tab-size:2; }
   /* An empty map (README, First visit): what this is, where the map is kept, three ways to
@@ -302,16 +304,14 @@
   #empty .er:last-of-type { border-bottom:.5px solid var(--line); }
   #empty .er svg { flex:none; width:22px; height:22px; color:var(--fg2); }
   #empty .er span { display:flex; flex-direction:column; gap:2px; flex:1; }
-  #empty .er b { font-weight:500; font-size:16px; color:var(--fg); }
-  #empty .er small { font-size:13px; color:var(--muted); }
+  #empty .er b { font-weight:500; font-size:17px; color:var(--fg); }
+  #empty .er small { font-size:14px; color:var(--muted); }
   #empty .er .chev { width:16px; height:16px; color:var(--muted); }
-  #empty .inst { margin:22px 0 0; font-size:13px; color:var(--muted); }
-  #empty .motto { margin:28px 0 0; font-size:13px; color:var(--fg2); }
+  #empty .inst { margin:22px 0 0; font-size:14px; color:var(--muted); }
+  #empty .motto { margin:28px 0 0; font-size:14px; color:var(--fg2); }
   /* one line, bold, still within an iPhone 16e (390 px less the margins) */
-  #empty .motto .one { display:block; white-space:nowrap; font-weight:600; color:var(--fg); font-size:min(14px, calc((100vw - 40px) / 25.5)); }
-  html.ergonoi #emptyProj { display:none; }
+  #empty .motto .one { display:block; font-weight:600; color:var(--fg); font-size:14px; }
   .about p { margin:0 0 8px; font-size:15px; } .about .am { font-weight:600; } .about .al { display:flex; flex-wrap:wrap; gap:6px 18px; } .about .al a { display:inline-flex; align-items:center; gap:4px; color:var(--fg2); } .about .am .one { display:block; white-space:nowrap; font-size:min(14px, calc((100vw - 72px) / 25.5)); }
-  html.ergonoi .about .aproj { display:none; }
   html.isempty #tools { display:none; }
   #versions .vrow { display:flex; align-items:center; gap:10px; min-height:var(--tap); border-bottom:.5px solid var(--line); font-size:14px; }
   #versions .vrow span { flex:1; }
@@ -334,7 +334,7 @@
   .node.stk { display:none; }
   .node .stks { display:flex; flex-wrap:wrap; gap:4px; margin-top:6px; }
   .node .stks .st { display:inline-flex; align-items:center; gap:4px; font-size:12px; line-height:1; padding:3px 6px 3px 4px; border:.5px solid var(--line); border-radius:4px; background:var(--page); cursor:pointer; }
-  .node .stks .st i { width:4px; height:11px; border-radius:1px; display:block; }
+  .node .stks .st i { width:4px; height:11px; border-radius:0; display:block; }
   #side .grp .addb { border:0; min-width:28px; min-height:var(--tap); padding:0; display:inline-flex; align-items:center; justify-content:center; color:var(--fg2); }
   #side .grp .addb:hover { color:var(--fg); }
   @media (hover: hover) and (pointer: fine) {
@@ -374,7 +374,7 @@
   /* Popover (sheet on narrow screens), as in the agenda */
   #pop { position:fixed; z-index:25; background:var(--page); border:.5px solid var(--line); border-radius:6px; box-shadow:0 8px 28px rgba(0,0,0,.12); width:max-content; min-width:180px; max-width:min(300px, 92vw); max-height:70vh; overflow:auto; }
   #pop.sheet { left:0 !important; right:0; bottom:0; top:auto !important; width:auto; border-radius:8px 8px 0 0; border-width:.5px 0 0; padding-bottom:env(safe-area-inset-bottom); }
-  #pop .head { display:flex; justify-content:space-between; align-items:center; padding:0 0 0 16px; border-bottom:.5px solid var(--line); font-size:11px; letter-spacing:1.2px; text-transform:uppercase; color:var(--muted); }
+  #pop .head { display:flex; justify-content:space-between; align-items:center; padding:0 0 0 16px; border-bottom:.5px solid var(--line); font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--fg2); }
   #pop .head .x { border:0; min-width:var(--tap); font-size:22px; color:var(--fg2); }
   #pop .opt { display:flex; align-items:center; gap:10px; width:100%; text-align:left; border:0; border-radius:0; padding:0 16px; }
   #pop .opt:hover { background:var(--hover); }
@@ -385,17 +385,17 @@
   #pop .opt.cmd { align-items:flex-start; padding-top:10px; padding-bottom:10px; gap:12px; }
   #pop .opt.cmd svg { flex:none; width:20px; height:20px; margin-top:1px; color:var(--fg2); }
   #pop .opt.cmd .ct { display:flex; flex-direction:column; gap:1px; }
-  #pop .opt.cmd .cd { font-size:13px; color:var(--muted); line-height:1.3; }
+  #pop .opt.cmd .cd { font-size:14px; color:var(--muted); line-height:1.3; }
   #pop .sep { border-top:.5px solid var(--line); }
   #pop .row { display:flex; gap:4px; align-items:center; padding:6px 8px 6px 16px; }
   #pop .row input { flex:1; min-width:0; font:inherit; min-height:var(--tap); padding:0 2px; border:0; border-bottom:.5px solid var(--line); background:transparent; color:var(--fg); outline:none; }
   #pop .row input:focus { border-bottom-color:var(--fg); }
   #pop .row .ok { border:0; min-width:var(--tap); font-size:22px; color:var(--ok); }
-  #pop .lbl { font-size:11px; letter-spacing:1.2px; text-transform:uppercase; color:var(--muted); padding:10px 16px 0; }
+  #pop .lbl { font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--fg2); padding:10px 16px 0; }
 
   /* Undo bar and notices */
   /* Notices as in the agenda: an Amber line on the left, no frame. */
-  /* Notices: a card of its own over the content, as the toast of outheis-agenda. */
+  /* Notices: a card of its own over the content, as the toast of ergonoi Agenda. */
   #bar { position:fixed; left:calc(var(--sl) + (100vw - var(--sl) - var(--sr)) / 2); transform:translateX(-50%); bottom:calc(var(--bb) + 16px + env(safe-area-inset-bottom)); z-index:26; display:flex; align-items:center; gap:12px; background:var(--page); border:.5px solid var(--line); border-radius:8px; box-shadow:0 6px 20px rgba(0,0,0,.14); padding:6px 6px 6px 16px; min-height:44px; font-size:14px; color:var(--fg2); width:max-content; max-width:min(560px, calc(100vw - var(--sl) - var(--sr) - 32px)); }
   #bar #barText { padding:4px 0; }
   #bar #barText:only-child, #bar:has(#barUndo.hidden) { padding-right:16px; }
@@ -407,29 +407,29 @@
   dialog .dhead { display:flex; justify-content:space-between; align-items:flex-start; }
   dialog .dhead strong { font-family:var(--font-head); font-size:17px; font-weight:600; }
   dialog .dhead .x { border:0; min-width:var(--tap); font-size:22px; color:var(--fg2); margin:-10px -12px 0 0; }
-  dialog h3 { font-size:11px; letter-spacing:1.2px; text-transform:uppercase; color:var(--muted); font-weight:500; margin:22px 0 6px; }
+  dialog h3 { font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--fg2); font-weight:500; margin:22px 0 6px; }
   dialog .btnrow { display:flex; flex-wrap:wrap; gap:8px; }
-  dialog .mrow { display:flex; align-items:center; gap:14px; width:100%; min-height:48px; padding:0; border:0; border-bottom:.5px solid var(--line); border-radius:0; background:transparent; text-align:left; font-size:16px; color:var(--fg); }
-  dialog .mrow small { display:block; font-size:13px; color:var(--muted); margin-top:2px; }
+  dialog .mrow { display:flex; align-items:center; gap:14px; width:100%; min-height:48px; padding:0; border:0; border-bottom:.5px solid var(--line); border-radius:0; background:transparent; text-align:left; font-size:17px; color:var(--fg); }
+  dialog .mrow small { display:block; font-size:14px; color:var(--muted); margin-top:2px; }
   dialog .mrow .swt { flex:none; width:30px; height:18px; border-radius:9px; background:#DAD7D7; position:relative; margin-left:auto; }
   dialog .mrow .swt::after { content:""; position:absolute; top:2px; left:2px; width:14px; height:14px; border-radius:50%; background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.25); transition:left .15s; }
   dialog .mrow .swt.on { background:var(--ok); }
   dialog .mrow .swt.on::after { left:14px; }
-  dialog .hint { font-size:13px; color:var(--muted); margin:6px 0 0; }
+  dialog .hint { font-size:14px; color:var(--muted); margin:6px 0 0; }
   dialog .grow { display:flex; align-items:center; gap:10px; }
-  dialog .grow .sw { flex:none; width:24px; height:3px; border-radius:1px; }
+  dialog .grow .sw { flex:none; width:24px; height:3px; border-radius:0; }
   dialog .grow input { flex:1; min-width:0; font:inherit; min-height:var(--tap); padding:0 2px; border:0; border-bottom:.5px solid var(--line); background:transparent; color:var(--fg); outline:none; }
-  dialog .grow .n { color:var(--muted); font-size:13px; min-width:2em; text-align:right; }
+  dialog .grow .n { color:var(--muted); font-size:14px; min-width:2em; text-align:right; }
   #dlgNote .nwrap { position:relative; margin-top:12px; }
-  #dlgNote textarea { width:100%; font:inherit; font-size:16px; line-height:1.45; padding:8px 30px 8px 8px; border:.5px solid var(--line); border-radius:4px; background:transparent; color:var(--fg); resize:vertical; outline:none; }
+  #dlgNote textarea { width:100%; font:inherit; font-size:17px; line-height:1.45; padding:8px 30px 8px 8px; border:.5px solid var(--line); border-radius:4px; background:transparent; color:var(--fg); resize:vertical; outline:none; }
   #dlgNote textarea:focus { border-color:var(--fg2); }
   .qclear { position:absolute; right:4px; top:4px; border:0; background:none; padding:6px; min-height:0; color:var(--muted); cursor:pointer; line-height:0; }
   dialog ul { margin:6px 0 0; padding-left:18px; color:var(--fg2); }
   .prseg { display:flex; flex-wrap:wrap; gap:8px; }
-  .prseg button { min-height:52px; min-width:76px; padding:4px 12px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; font-size:13px; color:var(--fg2); }
-  .prseg button b { font-size:16px; color:var(--fg); font-weight:600; }
+  .prseg button { min-height:52px; min-width:76px; padding:4px 12px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; font-size:14px; color:var(--fg2); }
+  .prseg button b { font-size:17px; color:var(--fg); font-weight:600; }
   .prseg button .low { color:var(--danger); }
-  .prseg button .rec { font-size:11px; color:var(--ok); }
+  .prseg button .rec { font-size:12px; color:var(--ok); }
   .prseg button[aria-pressed="true"] { border-color:var(--fg); box-shadow:inset 0 0 0 1px var(--fg); }
   #printArea { display:none; }
   @media print {
@@ -488,22 +488,22 @@
   <button type="button" class="er" id="emptyDemo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.3 11l7.4-3.8M8.3 13l7.4 3.8"/></svg><span><b>Look at the example</b><small>A small trip plan to try things out</small></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
   <button type="button" class="er" id="emptyOpen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3.5 6.5h6l2 2h9v10h-17z"/></svg><span><b>Open a map</b><small>A file saved before</small></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
   <p class="inst hidden" id="emptyInst"></p>
-  <p class="motto"><span id="emptyProj">οὐθείς Map is an <b>ergonoi</b> project:<br></span><span class="one">Technology is potential. Accessibility makes it matter.</span></p>
+  <p class="motto"><span class="one">Technology is potential. Accessibility makes it matter.</span></p>
 </div></div>
 <div id="pop" class="hidden"></div>
 <div id="bar" class="hidden"><span id="barText"></span><button id="barUndo" class="hidden">Undo</button></div>
 
 <dialog id="dlgNote">
   <div class="dhead"><strong id="noteTitle">Note</strong><button class="x" id="noteClose" aria-label="Close">×</button></div>
-  <div class="nwrap"><textarea id="noteText" rows="10" maxlength="5000" placeholder="More about this node: text, a link, an address …"></textarea><button class="qclear" id="noteClear" title="Clear" aria-label="Clear"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="nwrap"><textarea id="noteText" rows="10" maxlength="5000" placeholder="More about this node: text, a link, an address"></textarea><button class="qclear" id="noteClear" title="Clear" aria-label="Clear"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <p class="hint"><span id="noteCount">0</span> / 5000 · Closing keeps the note; an empty field removes it.</p>
 </dialog>
 
 <div class="hidden" id="fileHidden">
   <p class="hint" id="fileState">Not connected to a file.</p>
   <div class="btnrow" id="fileBtns">
-    <button class="sec" id="fileOpen">Open a file …</button>
-    <button class="sec" id="fileNew">Save to a new file …</button>
+    <button class="sec" id="fileOpen">Open a file</button>
+    <button class="sec" id="fileNew">Save to a new file</button>
     <button class="ghost hidden" id="fileDisconnect">Disconnect</button>
   </div>
   <div class="btnrow hidden" id="fileFallback"><button class="sec" id="fileDownload">Download (.txt)</button><button class="sec" id="fileLoad">Load a file (.txt)</button></div>
@@ -516,7 +516,7 @@
   <h3>Orientation</h3>
   <div class="prseg" id="prOrient"></div>
   <p class="hint" id="prHint"></p>
-  <div class="btnrow" style="margin-top:16px"><button class="primary" id="prGo">Print …</button></div>
+  <div class="btnrow" style="margin-top:16px"><button class="primary" id="prGo">Print</button></div>
   <p class="hint">The browser's print dialog follows. To get a PDF, choose <i>Save as PDF</i> there; the paper size is already set. The map is printed as it is now: hidden groups stay hidden, group areas print if they are shown.</p>
 </dialog>
 <dialog id="dlgNewMap">
@@ -533,8 +533,6 @@
 
 <dialog id="dlgSettings">
   <div class="dhead"><strong>Settings and help</strong><button class="x" id="setClose" aria-label="Close">×</button></div>
-  <h3>Display</h3>
-  <button type="button" class="mrow" id="setErgo" role="switch" aria-checked="false"><span>ergonoi theme<small>The name ergonoi Map with its wordmark, a light Wisteria header and grey buttons. This browser only.</small></span><span class="swt" aria-hidden="true"></span></button>
   <h3>Help</h3>
   <ul>
     <li>Click a node in the middle to rename it, near its edge to select it; its details are on the right.</li>
@@ -552,7 +550,7 @@
   <div class="about">
     <p><strong><span class="brand">@@BRAND_NAME@@</span></strong> · version @@VERSION@@</p>
     <p>Author: Markus Schatzl</p>
-    <p class="am"><span class="aproj">οὐθείς Map is an <b>ergonoi</b> project: </span><span class="one">Technology is potential. Accessibility makes it matter.</span></p>
+    <p class="am"><span class="one">Technology is potential. Accessibility makes it matter.</span></p>
     <p class="al"><a href="@@REPO_URL@@#readme" target="_blank" rel="noopener">Documentation <svg width="8" height="8" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1 9L9 1M9 1H3M9 1V7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a href="@@REPO_URL@@" target="_blank" rel="noopener">Source code on GitHub <svg width="8" height="8" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1 9L9 1M9 1H3M9 1V7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a href="https://ergonoi.com" target="_blank" rel="noopener">ergonoi.com <svg width="8" height="8" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1 9L9 1M9 1H3M9 1V7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></p>
   </div>
   <input type="file" id="mdInput" accept=".md,.markdown" class="hidden">
@@ -568,8 +566,8 @@
   // ======================================================================
   const BRAND = {
     name: "@@BRAND_NAME@@",
-    storageKey: "outheis-map",
-    file: "outheis-map",
+    storageKey: "ergonoi-map",
+    file: "ergonoi-map",
     // Group colours: only strong ones, since a node shows its colour as a frame; pale tones
     // and fine nuances cannot be told apart there. The house colours first (Teal, Amethyst,
     // Wisteria, Scarlet, Amber, Blue; Pearl Aqua is too light for a frame), then as many more,
@@ -579,22 +577,20 @@
     none: "#B8B4B4"
   };
   // ======================================================================
-  // The ergonoi theme switches the name with the look (html.ergonoi); maps and storage are
-  // the same under both names.
-  // The default theme is set at build time (brand.json); a choice made in Settings is kept
-  // per browser and wins over it.
-  const DEFAULT_THEME = "@@DEFAULT_THEME@@";
-  // The name of a saved map follows the look: ergonoi-map.txt or outheis-map.txt.
-  const fileBase = () => ergonoi() ? "ergonoi-map" : BRAND.file;
-  const ergonoi = () => { let t = ""; try { t = localStorage.getItem(BRAND.storageKey + ".theme") || ""; } catch (err) { /* no storage */ } return (t || DEFAULT_THEME) === "ergonoi"; };
+  // Earlier versions kept the maps and settings of this browser under a former name; they
+  // are moved once to the current one (localStorage here, IndexedDB where it is opened).
+  const FORMER_KEY = "outheis-map";
+  try {
+    for (const k of Object.keys(localStorage)) {
+      if (k !== FORMER_KEY && !k.startsWith(FORMER_KEY + ".")) continue;
+      const n = BRAND.storageKey + k.slice(FORMER_KEY.length);
+      if (!n.endsWith(".theme") && localStorage.getItem(n) === null) localStorage.setItem(n, localStorage.getItem(k));
+      localStorage.removeItem(k);
+    }
+  } catch (err) { /* no storage */ }
+  const fileBase = () => BRAND.file;
   function applyTheme() {
-    const on = ergonoi(), name = on ? "ergonoi Map" : "οὐθείς Map";
-    document.documentElement.classList.toggle("ergonoi", on);
-    document.title = name;
-    document.querySelector('meta[name="theme-color"]').content = on ? "#E2C8E8" : "#97EAD2";
-    for (const el of document.querySelectorAll(".brand")) el.innerHTML = on ? '<span class="bw">ergonoi</span> Map' : esc(name);
-    const b = document.getElementById("setErgo");
-    if (b) { b.setAttribute("aria-checked", String(on)); b.querySelector(".swt").classList.toggle("on", on); }
+    for (const el of document.querySelectorAll(".brand")) el.innerHTML = '<span class="bw">ergonoi</span> Map';
   }
 
   const W = 10000, H = 8000, CX = 5000, CY = 4000;
@@ -949,13 +945,13 @@
       + `<button type="button" class="mrow" data-regions="1" role="switch" aria-checked="${REGIONS}" title="A soft area with its name behind each group">${ICO.areas}Group areas${SW(REGIONS)}</button>`;
     const fileR = FILE.handle ? esc(FILE.name) : canFile ? "" : "download";
     h += `<h3>File</h3>
-      <button type="button" class="mrow" data-f="open">${ICO.open}Open …</button>
+      <button type="button" class="mrow" data-f="open">${ICO.open}Open</button>
       <button type="button" class="mrow" data-f="save">${ICO.save}${FILE.handle ? "Writing to a file" : "Save to a file"}<span class="r">${fileR}</span></button>
       ${FILE.handle && FILE.needsPermission ? `<button type="button" class="mrow" data-f="resume">Resume writing</button>` : ""}
       ${FILE.handle ? `<button type="button" class="mrow" data-f="disc">Disconnect the file</button>` : ""}
       <button type="button" class="mrow" data-f="ver">${ICO.ver}Versions<span class="r">${versionCount || ""}</span></button>
-      <button type="button" class="mrow" data-f="imp">${ICO.imp}Markmap …<span class="r">import, export</span></button>
-      <button type="button" class="mrow" data-f="print">${ICO.print}Print or PDF …<span class="r">A4–A0</span></button>
+      <button type="button" class="mrow" data-f="imp">${ICO.imp}Markmap<span class="r">import, export</span></button>
+      <button type="button" class="mrow" data-f="print">${ICO.print}Print or PDF<span class="r">A4–A0</span></button>
       <div class="narrow"><div class="sepl"></div><button type="button" class="mrow" data-f="set">${ICO.set}Help</button><p class="hint">Version @@VERSION@@</p></div>`;
     box.innerHTML = h;
   }
@@ -1024,7 +1020,7 @@
     else if (f === "disc") $("fileDisconnect").click();
     else if (f === "ver") { renderVersions(); $("dlgVersions").showModal(); }
     else if (f === "imp") openPop("Markmap", () => {
-      opt("Import a Markmap file (.md) …", () => { closePop(); $("mdInput").click(); });
+      opt("Import a Markmap file (.md)", () => { closePop(); $("mdInput").click(); });
       opt("Export as Markmap (.md)", () => { closePop(); download(fileBase() + ".md", "text/markdown", markmapExportText()); });
       lbl("For markmap.js.org and other programs");
     }, b);
@@ -1063,11 +1059,11 @@
     const cs = groupColors().filter(c => state.nodes.some(n => n.color === c));
     opt("Groups", () => { closePop(); openSide(true); }, "", `<span class="vst">${cs.slice(0, 12).map(c => `<i style="background:${esc(c)}"></i>`).join("")}</span>Groups`);
     sep();
-    opt("New map …", () => { closePop(); newMap(); });
-    opt("Open a file …", () => { closePop(); (canFile ? $("fileOpen") : $("fileLoad")).click(); });
-    if (!FILE.handle) opt(canFile ? "Save to a file …" : "Download (.txt)", () => { closePop(); (canFile ? $("fileNew") : $("fileDownload")).click(); });
-    opt("Earlier versions …", () => { closePop(); renderVersions(); $("dlgVersions").showModal(); });
-    opt("Print or PDF …", () => { closePop(); openPrint(); });
+    opt("New map", () => { closePop(); newMap(); });
+    opt("Open a file", () => { closePop(); (canFile ? $("fileOpen") : $("fileLoad")).click(); });
+    if (!FILE.handle) opt(canFile ? "Save to a file" : "Download (.txt)", () => { closePop(); (canFile ? $("fileNew") : $("fileDownload")).click(); });
+    opt("Earlier versions", () => { closePop(); renderVersions(); $("dlgVersions").showModal(); });
+    opt("Print or PDF", () => { closePop(); openPrint(); });
   }, $("titleBtn"));
 
   // Another colour for a whole group: the free colours of the palette (a colour in use
@@ -1135,9 +1131,9 @@
       pick.type = "color"; pick.value = /^#[0-9a-f]{6}$/i.test(c) ? c : "#7A7676"; pick.className = "hidden";
       pick.addEventListener("change", () => { closePop(); recolorGroup(c, pick.value.toUpperCase()); });
       pop.appendChild(pick);
-      opt("Other colour …", () => pick.click());
+      opt("Other colour", () => pick.click());
       sep();
-      opt("Delete the group …", () => { deleteGroup(c, anchor); }, "danger");
+      opt("Delete the group", () => { deleteGroup(c, anchor); }, "danger");
     }, anchor);
   }
   function fitHeader() { document.documentElement.style.setProperty("--hh", document.querySelector("header").offsetHeight + "px"); }
@@ -1511,7 +1507,7 @@
         }, ids.every(id => nodeById(id).color === c) ? "cur" : "", `<span class="ln" style="background:${esc(c)}"></span>${esc(name)}`);
       }
       if (freeColors().length) {
-        const nb = opt("New group …", () => {
+        const nb = opt("New group", () => {
           const row = document.createElement("div"); row.className = "row";
           row.innerHTML = `<input aria-label="Name of the new group" placeholder="Name of the new group"><button class="ok" aria-label="Apply">✓</button>`;
           nb.replaceWith(row);
@@ -1548,8 +1544,8 @@
     const arrow = o => `<span class="dir" role="button" data-dedge="${esc(o.e.id)}" title="Link from ${esc(n.title)}: arrow, label, line">${ARROW_ICON(dirFrom(o.e, n.id))}</span>`;
     box.innerHTML = `<div class="grab"></div><div class="dh"><div class="tw"><div class="cap">Node</div><div class="hrow"><button class="stk" data-dgroup="1" title="Group: ${esc(groupName(n.color) || "unnamed")}. Click to change" aria-label="Group ${esc(groupName(n.color) || "unnamed")}, change"><i style="background:${esc(n.color)}"></i></button><span class="fwrap"><input id="detTitle" value="${esc(n.title)}" aria-label="Name of the node" title="Click to edit"><button type="button" class="fclear" data-fclear="detTitle" aria-label="Clear the name" title="Clear">${CLEAR}</button></span></div><div class="sub">${esc(groupName(n.color) || "no group")} · ${others.length} ${others.length === 1 ? "link" : "links"}${n.pinned ? " · pinned" : ""}</div></div>${x}</div>
       ${others.length ? `<div class="kv">${others.map((o, i) => `<div class="k">${i ? "" : "Links"}</div><div><button class="v" data-dgo="${esc(o.m.id)}">${arrow(o)}${vstick(o.m.color)}${esc(o.m.title)}${o.e.label ? ` <span style="color:var(--muted);font-size:14px">· ${esc(o.e.label)}</span>` : ""}</button></div>`).join("")}</div>` : ""}
-      <h4>Note</h4><span class="fwrap note"><textarea id="detNote" maxlength="5000" placeholder="More about this node: text, a link, an address …">${esc(n.note || "")}</textarea><button type="button" class="fclear" data-fclear="detNote" aria-label="Clear the note" title="Clear">${CLEAR}</button></span>
-      <div class="acts"><button class="primary" data-dnew="1">+ Linked node</button><button data-dlink="1">Link to …</button><button class="danger" data-ddel="1">Delete</button></div>
+      <h4>Note</h4><span class="fwrap note"><textarea id="detNote" maxlength="5000" placeholder="More about this node: text, a link, an address">${esc(n.note || "")}</textarea><button type="button" class="fclear" data-fclear="detNote" aria-label="Clear the note" title="Clear">${CLEAR}</button></span>
+      <div class="acts"><button class="primary" data-dnew="1">+ Linked node</button><button data-dlink="1">Link to</button><button class="danger" data-ddel="1">Delete</button></div>
       <div class="more"><button data-dpin="1">${n.pinned ? "Release the pin" : "Keep in place (pin)"}</button><button data-dcenter="1" title="Untangle with this node in the middle">Untangle around it</button></div>`;
     keepNoteHeight();
   }
@@ -2572,7 +2568,6 @@
     drawNodes(); drawEdges(); if (wide()) openDetail();
   };
   $("searchPrev").onclick = () => searchGo(-1);
-  $("setErgo").onclick = () => { try { localStorage.setItem(BRAND.storageKey + ".theme", ergonoi() ? "outheis" : "ergonoi"); } catch (err) {} applyTheme(); };
   $("setJsonImport").onclick = () => $("jsonInput").click();
   $("setDemo").onclick = () => { checkpoint("Example loaded"); $("dlgSettings").close(); demo(); notice("Example loaded; Undo brings your map back.", true); };
   $("emptyDemo").onclick = () => { checkpoint("Example loaded"); demo(); };
@@ -3085,7 +3080,21 @@
   const canFile = "showSaveFilePicker" in window && "showOpenFilePicker" in window;
   const idb = (() => {
     let dbp = null;
-    const open = () => dbp || (dbp = new Promise((res, rej) => { const r = indexedDB.open(BRAND.storageKey, 1); r.onupgradeneeded = () => { r.result.createObjectStore("kv"); r.result.createObjectStore("versions", { autoIncrement: true }); }; r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
+    const openDb = name => new Promise((res, rej) => { const r = indexedDB.open(name, 1); r.onupgradeneeded = () => { r.result.createObjectStore("kv"); r.result.createObjectStore("versions", { autoIncrement: true }); }; r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+    const all = (db, store) => new Promise((res, rej) => { const st = db.transaction(store, "readonly").objectStore(store), k = st.getAllKeys(), v = st.getAll(); v.onsuccess = () => res(k.result.map((key, i) => [key, v.result[i]])); v.onerror = () => rej(v.error); });
+    // The connected file and the versions kept under the former name move to the current one.
+    const moveFormer = async () => {
+      try {
+        if (!indexedDB.databases || !(await indexedDB.databases()).some(d => d.name === FORMER_KEY)) return;
+        const old = await openDb(FORMER_KEY), kv = await all(old, "kv"), vs = await all(old, "versions");
+        old.close();
+        const db = await openDb(BRAND.storageKey);
+        await new Promise((res, rej) => { const t = db.transaction(["kv", "versions"], "readwrite"); for (const [k, v] of kv) t.objectStore("kv").put(v, k); for (const [, v] of vs) t.objectStore("versions").add(v); t.oncomplete = res; t.onerror = () => rej(t.error); });
+        db.close();
+        indexedDB.deleteDatabase(FORMER_KEY);
+      } catch (err) { /* kept under the former name */ }
+    };
+    const open = () => dbp || (dbp = moveFormer().then(() => openDb(BRAND.storageKey)));
     const tx = async (store, mode, fn) => { const db = await open(); return new Promise((res, rej) => { const t = db.transaction(store, mode), st = t.objectStore(store); const out = fn(st); t.oncomplete = () => res(out && "result" in out ? out.result : out); t.onerror = () => rej(t.error); }); };
     return {
       get: k => tx("kv", "readonly", st => st.get(k)),

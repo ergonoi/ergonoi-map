@@ -7,13 +7,13 @@ const check = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) proc
 const b = await puppeteer.launch({ executablePath: process.env.CHROME || "/usr/bin/google-chrome", args: ["--no-sandbox"] });
 const st = p => p.evaluate(() => window.__map.state());
 const centre = (p, sel) => p.evaluate(s => { const r = document.querySelector(s).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, sel);
-for (const ergo of [false, true]) {
+for (const ergo of [true]) {
   const p = await b.newPage(); const errs = []; p.on("pageerror", e => errs.push(e.message)); p.on("dialog", d => d.accept());
   await p.setViewport({ width: 1400, height: 850 });
   await p.goto(process.env.MAP_URL); await sleep(700);
-  await p.evaluate(e => { localStorage.clear(); if (e) localStorage.setItem("outheis-map.theme", "ergonoi"); }, ergo); await p.reload(); await sleep(700);
+  await p.evaluate(e => { localStorage.clear(); }, ergo); await p.reload(); await sleep(700);
   await p.evaluate(() => document.getElementById("setDemo").click()); await sleep(500); await p.keyboard.press("Escape");
-  const tag = ergo ? "ergonoi" : "outheis";
+  const tag = "ergonoi";
   await p.click("#tabList"); await sleep(300);
   const s0 = await st(p);
   const cols = await p.evaluate(() => [...document.querySelectorAll(".lvc")].map(c => c.querySelector(".lvt").textContent));

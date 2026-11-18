@@ -5,7 +5,7 @@ const b = await puppeteer.launch({ executablePath: process.env.CHROME || "/usr/b
 const p = await b.newPage(); const errs = []; p.on("pageerror", e => errs.push(e.message));
 await p.setViewport({ width: 1440, height: 860 });
 await p.goto(process.env.MAP_URL); await sleep(600);
-await p.evaluate(() => { localStorage.setItem("outheis-map.hidden", JSON.stringify(["#218380"])); }); // stale: first palette colour hidden
+await p.evaluate(() => { localStorage.setItem("ergonoi-map.hidden", JSON.stringify(["#218380"])); }); // stale: first palette colour hidden
 await p.reload(); await sleep(800);
 await p.click("#emptyDemo"); await sleep(2500);
 // scenario: new group, new node, assign it in the right column

@@ -1,6 +1,6 @@
 # The map as text
 
-A map is plain text, one line per node, in the manner of the outheis agenda journal.
+A map is plain text, one line per node, in the manner of the journal of ergonoi Agenda.
 It is what the Text view shows and what a connected file holds.
 
 ```

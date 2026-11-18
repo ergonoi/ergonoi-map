@@ -5,7 +5,7 @@ for every node. It runs in the browser without a server and without loading anyt
 the network.
 
 Open it at https://ergonoi.github.io/ergonoi-map/ and, if you like, install it as an
-app from there (see *Install as an app*). Or download `dist/outheis-map.html` from the repository and open the
+app from there (see *Install as an app*). Or download `dist/ergonoi-map.html` from the repository and open the
 file; it works the same.
 
 ## First visit
@@ -38,7 +38,7 @@ of rows in the columns, choices in menus rather than in bars over the content.
   without a link. A double click on the canvas makes a node there. *+ Linked node* in the
   details makes one with a link. A new node is always brought into view.
 - The blue handle of a selected node, dragged onto another node, links the two; dragged
-  onto free space, it makes a new linked node. *Link to …* in the details does the same by
+  onto free space, it makes a new linked node. *Link to* in the details does the same by
   tapping.
 - The details are headed by the node itself: its group as a vertical bar (click: another
   group) and its name (click: edit; a clear button empties it). Below: its links, each with
@@ -64,8 +64,8 @@ nodes, the sticker symbol and the eye.
   the name given to the group goes to that node too.
 - A click on the colour opens the group menu: fourteen strong colours (the house colours
   Teal, Amethyst, Wisteria, Scarlet, Amber, Blue and eight more chosen to stay apart; a node
-  shows its colour only as a frame, so pale tones are left out), *Other colour …*, and last
-  *Delete the group …*. Deleting a group with nodes asks which group they get, or deletes
+  shows its colour only as a frame, so pale tones are left out), *Other colour*, and last
+  *Delete the group*. Deleting a group with nodes asks which group they get, or deletes
   them as well. Undo takes it back.
 - A click on the name renames it.
 - The eye hides or shows the group; press and hold: only this group. Which groups are
@@ -108,14 +108,14 @@ nodes, the sticker symbol and the eye.
   file yet, and the browser asks before closing.
 - Earlier versions: every five minutes in which something changed, the last 50, under
   *File → Versions*.
-- *File → Markmap …* imports and exports Markmap files (markmap.js.org).
+- *File → Markmap* imports and exports Markmap files (markmap.js.org).
 
 The text format, which also the *Text* view shows, is described in
 [docs/format.md](docs/format.md).
 
 ## Print and PDF
 
-*File → Print or PDF …* prints the map on DIN A4 to A0, portrait or landscape; *Save as
+*File → Print or PDF* prints the map on DIN A4 to A0, portrait or landscape; *Save as
 PDF* in the browser's print dialog makes the PDF, the paper size is set. For every format
 the dialog shows the size the text of the nodes will have and recommends the smallest one
 on which it keeps at least 12 pt. The map prints as it is shown: hidden groups stay hidden,
@@ -149,12 +149,12 @@ the same nodes: whatever is added or changed here is in the map.
 - **Many groups:** the columns scroll sideways; a click on a column head folds it to a
   narrow strip and back (rows can still be dropped on it).
 - **Phones:** one column fills the screen, the groups are tabs above it, a swipe goes to
-  the next; a tap on a row edits its name, the arrow opens its details. Linking goes through *Link to …* in the details, then a tap on a
+  the next; a tap on a row edits its name, the arrow opens its details. Linking goes through *Link to* in the details, then a tap on a
   row; holding a row selects several, as in the map.
 
 ## New map
 
-*New map …* in the map menu (a click on the map's name) starts an empty map. The untouched
+*New map* in the map menu (a click on the map's name) starts an empty map. The untouched
 example goes without asking; any other map is offered for saving to a file first, stays
 under *Versions*, and a file it was written to is let go.
 
@@ -180,14 +180,15 @@ and without a network: a service worker keeps the page on the device, takes a ne
 from the network when there is one, and falls back to the copy on the device after three
 seconds. Maps never leave the device; they are kept in the browser's storage as before,
 for this address. A map kept in the browser under the downloaded file is not seen at the
-address, and the other way round; *File → Save to a file* and *Open …* carry a map across.
+address, and the other way round; *File → Save to a file* and *Open* carry a map across.
 
-## ergonoi theme
+## Look
 
-*Settings and help → Display → ergonoi theme* (per browser) shows the product as
-*ergonoi Map*: a light Wisteria header and grey buttons as in ergonoi Agenda, the word
-*ergonoi* set as on ergonoi.com in Mona Sans Mono Bold, *Map* in Inter as before. Maps and
-storage are the same under both names.
+The map follows the design contract of ergonoi (`design/` in ergonoi-agenda): a light
+Wisteria header, grey buttons, the word *ergonoi* in Mona Sans Mono Bold, type sizes, control
+heights and corners as in ergonoi Agenda. `test/22-contract.test.mjs` checks the running page
+against it on a desktop and a phone. Maps a browser kept under the former name of the
+product are moved to the current one when the page opens.
 
 ## Fonts
 

@@ -22,7 +22,7 @@ Nodes in groups, links with or without direction, a note for every node. It runs
 
 ## Building
 
-`dist/outheis-map.html` and the site in `site/` are built from `src/map.src.html`:
+`dist/ergonoi-map.html` and the site in `site/` are built from `src/map.src.html`:
 
 ```
 python3 build.py

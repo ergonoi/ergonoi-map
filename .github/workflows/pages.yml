@@ -1,5 +1,5 @@
 # Builds the map on every push to main and publishes site/ on GitHub Pages
-# (https://outheis-labs.github.io/outheis-map/). Pages must be set to "GitHub Actions".
+# (https://ergonoi.github.io/ergonoi-map/). Pages must be set to "GitHub Actions".
 name: pages
 on:
   push:

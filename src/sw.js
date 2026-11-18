@@ -2,7 +2,7 @@
 // kept on the device: fetched from the network first, so a new version arrives when online,
 // and taken from the cache without a network. Maps never pass through here; they stay in
 // the browser's storage.
-const CACHE = "outheis-map-@@CACHE_ID@@";
+const CACHE = "ergonoi-map-@@CACHE_ID@@";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "icon-32.png"];
 
 self.addEventListener("install", e => {

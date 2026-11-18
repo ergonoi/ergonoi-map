@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Builds the map from src/map.src.html, with the fonts from fonts/ embedded:
 
-  dist/outheis-map.html  one self-contained file, to open or pass on as it is
+  dist/ergonoi-map.html  one self-contained file, to open or pass on as it is
   site/                  the same page as index.html with manifest, service worker and
                          icons, installable as an app (GitHub Pages, see README)
 
-brand.json sets the default theme (outheis or ergonoi), the name, colour and icons of the
-installed app and the link preview, and the site's address (for the preview); a choice in Settings still wins per browser. Edit the sources, never
+brand.json sets the name, colour and icons of the installed app and the link preview, and
+the site's address (for the preview). Edit the sources, never
 the output.
 
 Usage: python3 build.py
@@ -54,8 +54,8 @@ def render(pwa):
 
 (here / "dist").mkdir(exist_ok=True)
 single = render(False)
-(here / "dist" / "outheis-map.html").write_text(single, encoding="utf-8")
-print(f"wrote dist/outheis-map.html (version {version}, theme {theme}, {len(single) // 1024} KB)")
+(here / "dist" / "ergonoi-map.html").write_text(single, encoding="utf-8")
+print(f"wrote dist/ergonoi-map.html (version {version}, theme {theme}, {len(single) // 1024} KB)")
 
 site = here / "site"
 shutil.rmtree(site, ignore_errors=True)
