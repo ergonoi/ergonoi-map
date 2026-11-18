@@ -60,6 +60,13 @@ check(/^booked #facet-none #facet-family #set-\d{19} #set-\d{19} #topic-holidays
 await load(t13.replace(/#facet-none/g, "#facet-travel"));
 await p.evaluate(() => { const st = window.__map.state(); st.nodes.push({ id: "n99", title: "New one", color: "#B8B4B4", x: 0, y: 0, pinned: false }); });
 check(/^New one #facet-none /m.test(await p.evaluate(() => window.__map.toText())), "a new node gets #facet-none, whatever the others carry");
+await load(t13.replace("Journal facet: none", "Journal facet: family"));
+await p.evaluate(() => { const st = window.__map.state(); st.nodes.push({ id: "n98", title: "Another", color: "#B8B4B4", x: 0, y: 0, pinned: false }); });
+const tf = await p.evaluate(() => window.__map.toText());
+check(/^Journal facet: family #type-meta$/m.test(tf) && /^Another #facet-family /m.test(tf) && /^Places #facet-none /m.test(tf), "a map with a facet: new nodes inherit it, nodes keep their own");
+check(/^Journal facet: none #type-meta$/m.test(t13), "every map has a facet, none until one is chosen");
+const convF = await load("Journal facet: family #type-meta\n" + V13);
+check(/^Places #facet-family /m.test(convF), "converting a map with a facet gives its nodes that facet");
 
 // The converter does the same for files.
 const here = dirname(fileURLToPath(import.meta.url)), dir = mkdtempSync(join(tmpdir(), "convert-"));
@@ -73,6 +80,13 @@ const viaMap = await load(conv);
 if (viaMap !== conv) { const a = viaMap.split("\n"), c = conv.split("\n"); a.forEach((l, i) => { if (l !== c[i]) console.log("map:  " + l + "\nconv: " + c[i]); }); }
 check(viaMap === conv, "the map reads a converted file and writes it unchanged");
 
+// Choosing the facet in the menu of the map name: nodes that carried only the former facet follow.
+await load(t13);
+await p.click("#titleBtn"); await sleep(300);
+await p.evaluate(() => [...document.querySelectorAll("#pop .opt")].find(o => o.textContent === "Facet: none").click()); await sleep(200);
+await p.evaluate(() => { const i = document.querySelector('#pop input[aria-label="Facet of the map"]'); i.value = "Travel"; i.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" })); }); await sleep(300);
+const tm = await p.evaluate(() => window.__map.toText());
+check(/^Journal facet: travel #type-meta$/m.test(tm) && /^Places #facet-travel /m.test(tm), "the facet chosen in the menu becomes the map's, and its nodes follow");
 // The converter in the map: chosen files come back as downloads in the present form.
 const got = await p.evaluate(async (v13, conv) => {
   const caught = [];

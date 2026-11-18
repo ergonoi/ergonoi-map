@@ -25,6 +25,10 @@ their id.
 
 - `Journal id: <uuid> #journal-map #type-meta` identifies the map and says that it is a map.
   The map writes it when it first writes the text.
+- `Journal facet: <name> #type-meta`: every map has a facet, the life area it serves;
+  `none` until one is chosen (menu of the map name, *Facet*). Nodes inherit it: every new node
+  gets it, and when the facet of the map changes, nodes that carried only the former one
+  follow. A file without this line is read as `none`.
 - `Journal name: <name> #type-meta #id-… #rev-…` names the map; the header shows it. Without
   it the header shows the name of the connected file, else "Untitled map".
 
@@ -48,9 +52,8 @@ In this order:
 
 1. the text of the node;
 2. its note, if any, in `{{…}}`; line breaks in the note are written as `\n`;
-3. `#facet-<name>`, one to three: the life area the node serves. The map gives every new
-   node `#facet-none`, until it is integrated more closely with ergonoi Agenda; facets a node
-   already carries are kept;
+3. `#facet-<name>`, one to three: the life area the node serves. Every new node gets the facet
+   of the map (`Journal facet:`, `none` until one is chosen); facets a node already carries are kept;
 4. `#set-<id>` for every set the node belongs to;
 5. tags of ergonoi Agenda the map does not use (`#topic-…` and others): kept as they are;
 6. for every link: `#link-with-<id>` (no direction), `#link-to-<id>` (arrow from this node to
@@ -74,7 +77,7 @@ The map reads every former form and writes the present one:
   `#group-<key>`, `#with-`, `#to-`, `#from-`, `#both-<n>`, followed by `#dashed` and
   `#label-"…"`.
 
-Groups become sets, nodes and sets get ids, every node gets `#facet-none`.
+Groups become sets, nodes and sets get ids, every node gets the facet of the map, else `#facet-none`.
 
 **Converting files.** A file opened in the map is converted when the map writes it next.
 To convert files without opening them, choose *Convert older map files* in the menu of the

@@ -195,6 +195,10 @@ product are moved to the current one when the page opens.
 Inter, IBM Plex Sans, IBM Plex Mono and Mona Sans Mono Bold (Latin subset, for the ergonoi
 wordmark), all under the SIL Open Font License (`fonts/`).
 
+## Facet of the map
+
+Every map serves a life area, its facet, as every entry in ergonoi Agenda does. Until one is chosen it is *none*. In the menu of the map name, *Facet* sets it; new nodes inherit it, and nodes that carried only the former facet follow.
+
 ## Converting older map files
 
 Maps saved before version 0.9.14 use an older text form. A file opened in the map is converted when the map writes it next. To convert files without opening them: in the menu of the map name choose *Convert older map files* and pick one or more files. Each comes back as a download under its own name, in the present form; the map shown is not touched. Files already in the present form are only reported.

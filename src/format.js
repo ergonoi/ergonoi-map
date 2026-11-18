@@ -39,7 +39,7 @@ const MapFormat = (() => {
   // errors }. Keys: a node or set from the present form is "s:<snowflake>", a node of a
   // former form "o:<n>", a former group "g:<key>".
   function parse(text) {
-    const out = { name: "", nameId: "", nameRev: "", journalId: "", kind: "", sets: [], nodes: [], meta: [], errors: [] };
+    const out = { name: "", nameId: "", nameRev: "", journalId: "", kind: "", facet: "", sets: [], nodes: [], meta: [], errors: [] };
     const err = (ln, msg) => out.errors.push("line " + ln + ": " + msg);
     String(text).split(/\r?\n/).forEach((raw, i) => {
       const line = raw.trim(); if (!line) return;
@@ -52,6 +52,7 @@ const MapFormat = (() => {
         for (const g of tags) { if ((m = new RegExp("^#id-" + SF + "$").exec(g))) out.nameId = m[1]; else if ((m = new RegExp("^#rev-" + SF + "$").exec(g))) out.nameRev = m[1]; }
         return;
       }
+      if ((m = /^Journal facet:\s*(\S+)/.exec(line))) { out.facet = m[1].replace(/^#facet-/, ""); return; }
       if (/^Journal id:/.test(line)) {
         const { text: t, tags } = split(line.replace(/^Journal id:\s*/, ""));
         out.journalId = t;
@@ -149,6 +150,7 @@ const MapFormat = (() => {
   function write(model) {
     const out = [];
     out.push("Journal id: " + model.journalId + " #journal-map #type-meta");
+    out.push("Journal facet: " + (model.facet || "none") + " #type-meta");
     if (model.name) out.push("Journal name: " + one(model.name) + " #type-meta #id-" + model.nameId + " #rev-" + (model.nameRev || model.nameId));
     for (const s of model.sets) out.push("Set: " + one(s.name || "") + " #set-" + s.sid + (s.color ? " #color-" + s.color.replace("#", "").toUpperCase() : "") + (s.stickers ? " #stickers" : "") + " #type-meta #id-" + s.sid + " #rev-" + (s.rev || s.sid));
     for (const l of model.meta || []) out.push(l);
@@ -158,7 +160,7 @@ const MapFormat = (() => {
 
   // A parsed text as a model in the present form, without a former state: every node and
   // set without snowflake gets one, every link names its node by snowflake, a node without
-  // facet gets #facet-none. Used by the converter and when a file is opened fresh.
+  // facet gets the facet of the map (Journal facet:), else #facet-none. Used by the converter and when a file is opened fresh.
   function toModel(parsed, next, uuid) {
     const sidOf = new Map();
     const sets = parsed.sets.map(s => { const sid = s.sid || next(); sidOf.set(s.key, sid); return { sid, rev: s.rev || sid, name: s.name, color: s.color, stickers: s.stickers }; });
@@ -167,7 +169,7 @@ const MapFormat = (() => {
       const sid = sidOf.get(n.key || ("new:" + n.ln));
       const links = n.links.filter(l => sidOf.has(l.other) && sidOf.get(l.other) !== sid).map(l => ({ other: sidOf.get(l.other), kind: l.kind, dashed: l.dashed, label: l.label }));
       const memberOf = [...new Set(n.sets.map(k => { if (!sidOf.has(k)) { const s = next(); sidOf.set(k, s); sets.push({ sid: s, rev: s, name: k.replace(/^g:/, ""), color: "", stickers: false }); } return sidOf.get(k); }))];
-      return { sid, rev: n.rev || sid, title: n.title, note: n.note, facets: n.facets.length ? n.facets : ["none"], sets: memberOf, links, at: n.at, pinned: n.pinned, extra: n.extra };
+      return { sid, rev: n.rev || sid, title: n.title, note: n.note, facets: n.facets.length ? n.facets : [parsed.facet || "none"], sets: memberOf, links, at: n.at, pinned: n.pinned, extra: n.extra };
     });
     // every link on both nodes
     const bySid = new Map(nodes.map(n => [n.sid, n]));
@@ -177,7 +179,7 @@ const MapFormat = (() => {
       if (o && !o.links.some(k => k.other === n.sid)) o.links.push({ other: n.sid, kind: mirror[l.kind], dashed: l.dashed, label: l.label });
     }
     const nameId = parsed.nameId || (parsed.name ? next() : "");
-    return { journalId: parsed.journalId || uuid(), name: parsed.name, nameId, nameRev: parsed.nameRev || nameId, sets, meta: parsed.meta, nodes };
+    return { journalId: parsed.journalId || uuid(), facet: parsed.facet || "none", name: parsed.name, nameId, nameRev: parsed.nameRev || nameId, sets, meta: parsed.meta, nodes };
   }
 
   return { EPOCH, snowflakes, slug, split, parse, nodeLine, write, toModel, KINDS };
