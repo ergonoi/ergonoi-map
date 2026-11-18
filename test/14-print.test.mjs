@@ -11,7 +11,7 @@ await p.click("#emptyDemo"); await sleep(2500);
 const n0 = await p.evaluate(() => window.__map.state().nodes.length);
 // + Add group makes a first node named like the group
 await p.evaluate(() => document.querySelector('#side [data-gadd]').click()); await sleep(400);
-check(await p.evaluate(n => { const st = window.__map.state(), m = st.nodes[st.nodes.length - 1]; return st.nodes.length === n + 1 && m.title === "New group" && st.legend[m.color] === "New group"; }, n0), "a new group comes with a first node named like it");
+check(await p.evaluate(n => { const st = window.__map.state(), m = st.nodes[st.nodes.length - 1]; return st.nodes.length === n + 1 && m.title === "New set" && st.legend[m.color] === "New set"; }, n0), "a new group comes with a first node named like it");
 await p.keyboard.type("Beach"); await p.keyboard.press("Enter"); await sleep(300);
 check(await p.evaluate(() => { const st = window.__map.state(), m = st.nodes[st.nodes.length - 1]; return m.title === "Beach" && st.legend[m.color] === "Beach"; }), "naming the group names its first node");
 // print dialog

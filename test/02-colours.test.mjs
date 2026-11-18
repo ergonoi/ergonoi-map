@@ -14,10 +14,10 @@ await p.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2); await sleep(300)
 await p.click("#det [data-dgroup]"); await sleep(300);
 const items = await p.evaluate(() => [...document.querySelectorAll("#pop .opt")].map(o => o.textContent));
 console.log(items.join(" | "));
-check(!items.includes("unnamed") && items.includes("New group"), "menu: groups in use and New group");
+check(!items.includes("unnamed") && items.includes("New set"), "menu: groups in use and New group");
 const w = await p.evaluate(() => document.getElementById("pop").offsetWidth); console.log("pop width", w);
 await p.screenshot({ path: OUT + "/map3-menu.png" });
-await p.evaluate(() => [...document.querySelectorAll("#pop .opt")].find(o => o.textContent === "New group").click()); await sleep(100);
+await p.evaluate(() => [...document.querySelectorAll("#pop .opt")].find(o => o.textContent === "New set").click()); await sleep(100);
 await p.keyboard.type("Swimming"); await p.keyboard.press("Enter"); await sleep(300);
 check(await p.evaluate(() => Object.values(window.__map.state().legend).includes("Swimming")), "new group named and assigned");
 // recolour a group from the bar

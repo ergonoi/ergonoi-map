@@ -48,8 +48,9 @@ In this order:
 
 1. the text of the node;
 2. its note, if any, in `{{…}}`; line breaks in the note are written as `\n`;
-3. `#facet-<name>`, one to three: the life area the node serves. A node without facet gets
-   the facet most nodes of the map carry, else `#facet-none`;
+3. `#facet-<name>`, one to three: the life area the node serves. The map gives every new
+   node `#facet-none`, until it is integrated more closely with ergonoi Agenda; facets a node
+   already carries are kept;
 4. `#set-<id>` for every set the node belongs to;
 5. tags of ergonoi Agenda the map does not use (`#topic-…` and others): kept as they are;
 6. for every link: `#link-with-<id>` (no direction), `#link-to-<id>` (arrow from this node to
@@ -73,16 +74,12 @@ The map reads every former form and writes the present one:
   `#group-<key>`, `#with-`, `#to-`, `#from-`, `#both-<n>`, followed by `#dashed` and
   `#label-"…"`.
 
-Groups become sets, nodes and sets get ids, every node gets a facet.
+Groups become sets, nodes and sets get ids, every node gets `#facet-none`.
 
 **Converting files.** A file opened in the map is converted when the map writes it next.
-For files that are not opened, `tools/convert.mjs` does the same:
-
-```
-node tools/convert.mjs map.txt                 # writes map.txt, keeps map.txt.bak
-node tools/convert.mjs --out converted *.txt   # writes into converted/, leaves the originals
-node tools/convert.mjs --check *.txt           # only reports
-```
+To convert files without opening them, choose *Convert older map files* in the menu of the
+map name and pick one or more files: each comes back as a download under its own name. For
+developers the same is available as `node tools/convert.mjs <file>` (keeps `<file>.bak`).
 
 A file already in the present form stays as it is.
 

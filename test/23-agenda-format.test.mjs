@@ -59,7 +59,7 @@ check(/^booked #facet-none #facet-family #set-\d{19} #set-\d{19} #topic-holidays
 // New nodes get the facet most nodes carry.
 await load(t13.replace(/#facet-none/g, "#facet-travel"));
 await p.evaluate(() => { const st = window.__map.state(); st.nodes.push({ id: "n99", title: "New one", color: "#B8B4B4", x: 0, y: 0, pinned: false }); });
-check(/^New one #facet-travel /m.test(await p.evaluate(() => window.__map.toText())), "a new node gets the facet of the map");
+check(/^New one #facet-none /m.test(await p.evaluate(() => window.__map.toText())), "a new node gets #facet-none, whatever the others carry");
 
 // The converter does the same for files.
 const here = dirname(fileURLToPath(import.meta.url)), dir = mkdtempSync(join(tmpdir(), "convert-"));
@@ -73,5 +73,21 @@ const viaMap = await load(conv);
 if (viaMap !== conv) { const a = viaMap.split("\n"), c = conv.split("\n"); a.forEach((l, i) => { if (l !== c[i]) console.log("map:  " + l + "\nconv: " + c[i]); }); }
 check(viaMap === conv, "the map reads a converted file and writes it unchanged");
 
+// The converter in the map: chosen files come back as downloads in the present form.
+const got = await p.evaluate(async (v13, conv) => {
+  const caught = [];
+  const orig = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function () { if (this.download) caught.push(fetch(this.href).then(r => r.text()).then(t => ({ name: this.download, t }))); else orig.call(this); };
+  const dt = new DataTransfer();
+  dt.items.add(new File([v13], "old.txt", { type: "text/plain" }));
+  dt.items.add(new File([conv], "new.txt", { type: "text/plain" }));
+  const inp = document.getElementById("convertPick"); inp.files = dt.files;
+  inp.dispatchEvent(new Event("change"));
+  await new Promise(r => setTimeout(r, 1500));
+  HTMLAnchorElement.prototype.click = orig;
+  return { files: await Promise.all(caught), notice: document.body.innerText };
+}, V13, conv);
+check(got.files.length === 1 && got.files[0].name === "old.txt" && /^Set: Places #set-\d{19}/m.test(got.files[0].t) && !/#node-/.test(got.files[0].t), "the map converts a chosen file and downloads it under its own name");
+check(/1 converted and downloaded: old\.txt/.test(got.notice) && /1 already in the present form: new\.txt/.test(got.notice), "it says what it did");
 check(!errs.length, "no page errors " + errs.join(" | "));
 await b.close();

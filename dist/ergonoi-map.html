@@ -91,7 +91,7 @@
   #side h3 { display:flex; align-items:center; gap:8px; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--fg2); font-weight:500; margin:16px 20px 4px; }
   #side h3 button { margin-left:auto; min-height:28px; padding:0 8px; font-size:12px; letter-spacing:0; text-transform:none; }
   /* A group: its colour (tap: choose another), its name (tap: edit in place), the number of
-     nodes, and an eye that hides or shows it (press and hold: only this group). */
+     nodes, and an eye that hides or shows it (press and hold: only this set). */
   #side .grp { display:flex; align-items:center; gap:2px; min-height:44px; padding:0 6px 0 14px; font-size:17px; color:var(--fg); }
   #side .grp .swb { border:0; min-width:0; min-height:var(--tap); padding:0 4px; display:inline-flex; align-items:center; background:transparent; }
   #side .grp .gn { flex:1; min-width:0; font:inherit; font-size:17px; min-height:44px; border:0; border-bottom:.5px solid transparent; background:transparent; color:var(--fg); outline:none; padding:0 2px; cursor:text; }
@@ -219,7 +219,7 @@
   #searchCount { flex:none; font-size:14px; color:var(--fg2); min-width:4.5em; text-align:right; padding:0 4px; white-space:nowrap; }
   header.searching .row > :not(#hsearch):not(#btnMenu) { display:none !important; }
   /* Several nodes at once (README, Selecting several): on a touch screen the header shows the
-     selection and its group; a frame drawn with Shift selects with the mouse. */
+     selection and its set; a frame drawn with Shift selects with the mouse. */
   #hmulti { display:flex; align-items:center; gap:4px; flex:1; min-width:0; }
   #hmulti.hidden { display:none; }
   #multiCount { flex:1; min-width:0; font:600 17px var(--font-head); color:var(--header-fg); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -448,7 +448,7 @@
 <body>
 <header>
   <div class="row">
-    <button id="btnMenu" class="ib" aria-label="Groups and file" title="Groups and file"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <button id="btnMenu" class="ib" aria-label="Sets and file" title="Sets and file"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <button id="titleBtn" aria-haspopup="menu" title="Map"><span class="vwrap"><span class="brand">ergonoi Map</span><span id="mapName">Unsaved map</span></span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>
     <div id="status"><span class="dot" id="stDot"></span><span class="txt" id="stSaved"></span><span class="txt" id="stFile"></span></div>
     <nav class="vtabs" aria-label="View"><button class="tab" id="tabMap" aria-pressed="true">Map</button><button class="tab" id="tabList" aria-pressed="false">List</button><button class="tab" id="tabText" aria-pressed="false">Text</button></nav>
@@ -456,13 +456,13 @@
     <button id="btnDet" class="ib" title="Show or hide the details column (\)" aria-label="Details column" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><path d="M14.5 4.5v15"/></svg></button>
     <button id="btnSearch" class="ib" title="Find a node (/)" aria-label="Find a node"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button>
     <div id="hsearch" class="hidden"><button id="searchBack" class="ib" title="Close the search (Esc)" aria-label="Close the search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><input id="searchQ" type="search" placeholder="Find a node" autocomplete="off" aria-label="Find a node"><span id="searchCount" aria-live="polite"></span><button id="searchPrev" class="ib" title="Previous (Shift+Enter)" aria-label="Previous match"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><button id="searchNext" class="ib" title="Next (Enter)" aria-label="Next match"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><button id="searchAll" class="ib" title="Select all matches" aria-label="Select all matches"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2" stroke-dasharray="3 2.4"/><path d="M8 12.5l3 3 5-6"/></svg></button></div>
-    <div id="hmulti" class="hidden"><button id="multiDone" class="ib" title="End the selection (Esc)" aria-label="End the selection"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span id="multiCount" aria-live="polite"></span><button id="multiGroup" title="Group of the selected nodes">Group</button><button id="multiMore" class="ib" title="More for the selected nodes" aria-label="More for the selected nodes"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button></div>
+    <div id="hmulti" class="hidden"><button id="multiDone" class="ib" title="End the selection (Esc)" aria-label="End the selection"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span id="multiCount" aria-live="polite"></span><button id="multiGroup" title="Set of the selected nodes">Set</button><button id="multiMore" class="ib" title="More for the selected nodes" aria-label="More for the selected nodes"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button></div>
     <button id="btnSettings" class="ib" title="Settings and help" aria-label="Settings and help"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div>
 </header>
 <div id="sdim" class="hidden"></div>
 <div id="lasso"></div>
-<aside id="side" aria-label="Groups and file"></aside>
+<aside id="side" aria-label="Sets and file"></aside>
 <aside id="det" class="hidden" aria-label="Node"></aside>
 <div id="tools"><button id="btnArrange" title="Arrange the map">Arrange</button><button id="btnFit" title="Fit the whole map (0)" aria-label="Fit"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
 <nav id="bbar" aria-label="View"><button data-v="map" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.3 11l7.4-3.8M8.3 13l7.4 3.8"/></svg>Map</button><button data-v="list" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3.5" y="4.5" width="7" height="15" rx="1"/><rect x="13.5" y="4.5" width="7" height="10" rx="1"/></svg>List</button><button data-v="text" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 6h14M5 10h14M5 14h10M5 18h8"/></svg>Text</button></nav>
@@ -474,7 +474,7 @@
     </svg>
   </div>
 </div>
-<div id="listView" class="hidden"><nav id="lvTabs" aria-label="Groups"></nav><div id="lvScroll"><div id="lvCols"></div><svg id="lvArcs" aria-hidden="true"></svg></div></div>
+<div id="listView" class="hidden"><nav id="lvTabs" aria-label="Sets"></nav><div id="lvScroll"><div id="lvCols"></div><svg id="lvArcs" aria-hidden="true"></svg></div></div>
 <div id="textView" class="hidden">
   <div class="tbar"><span class="hint">One line per node: text, {{note}}, #facet-…, #set-…, then for each link #link-with-, #link-to-, #link-from- or #link-both-&lt;id&gt;, optionally #edge-dashed-&lt;id&gt; and #edge-label-&lt;id&gt;-"…", then #at-x,y, #pinned, #id-…, #rev-…. A line without #id-… becomes a new node.</span><button class="sec" id="textCopy">Copy all</button><button class="primary" id="textApply">Apply</button></div>
   <div class="tmsg hidden" id="textMsg"></div>
@@ -484,7 +484,7 @@
   <h2><span class="brand">ergonoi Map</span> – an open mind map</h2>
   <p>Follow your thoughts, make them tangible, give them a structure and reveal the links between them. Lightweight and confidential by design: the map is kept in this browser and, when you save it, in a file of your own. Nothing is sent anywhere.</p>
   <button type="button" class="er" id="emptyAdd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span><b>Start with a first node</b><small>Name it, then add more nodes and links</small></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
-  <button type="button" class="er" id="emptyList"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3.5" y="4.5" width="7" height="15" rx="1"/><rect x="13.5" y="4.5" width="7" height="10" rx="1"/></svg><span><b>Start with groups</b><small>Write lists in the List view, the map draws them</small></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+  <button type="button" class="er" id="emptyList"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3.5" y="4.5" width="7" height="15" rx="1"/><rect x="13.5" y="4.5" width="7" height="10" rx="1"/></svg><span><b>Start with sets</b><small>Write lists in the List view, the map draws them</small></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
   <button type="button" class="er" id="emptyDemo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.3 11l7.4-3.8M8.3 13l7.4 3.8"/></svg><span><b>Look at the example</b><small>A small trip plan to try things out</small></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
   <button type="button" class="er" id="emptyOpen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3.5 6.5h6l2 2h9v10h-17z"/></svg><span><b>Open a map</b><small>A file saved before</small></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
   <p class="inst hidden" id="emptyInst"></p>
@@ -508,6 +508,7 @@
   </div>
   <div class="btnrow hidden" id="fileFallback"><button class="sec" id="fileDownload">Download (.txt)</button><button class="sec" id="fileLoad">Load a file (.txt)</button></div>
   <p class="hint" id="fileHint">A connected file is written after every change, as plain text, one line per node.</p>
+  <input type="file" id="convertPick" accept=".txt,text/plain" multiple hidden>
 </div>
 <dialog id="dlgPrint">
   <div class="dhead"><strong>Print or save as PDF</strong><button class="x" id="prClose" aria-label="Close">×</button></div>
@@ -517,7 +518,7 @@
   <div class="prseg" id="prOrient"></div>
   <p class="hint" id="prHint"></p>
   <div class="btnrow" style="margin-top:16px"><button class="primary" id="prGo">Print</button></div>
-  <p class="hint">The browser's print dialog follows. To get a PDF, choose <i>Save as PDF</i> there; the paper size is already set. The map is printed as it is now: hidden groups stay hidden, group areas print if they are shown.</p>
+  <p class="hint">The browser's print dialog follows. To get a PDF, choose <i>Save as PDF</i> there; the paper size is already set. The map is printed as it is now: hidden sets stay hidden, set areas print if they are shown.</p>
 </dialog>
 <dialog id="dlgNewMap">
   <div class="dhead"><strong>Start a new map</strong><button class="x" id="nmClose" aria-label="Close">×</button></div>
@@ -537,18 +538,18 @@
   <ul>
     <li>Click a node in the middle to rename it, near its edge to select it; its details are on the right.</li>
     <li>Drag the blue handle of a selected node onto another to link them, or onto free space for a new linked node.</li>
-    <li>Double click a node: a new node of its group beside it. Double click the canvas: a new node there.</li>
+    <li>Double click a node: a new node of its set beside it. Double click the canvas: a new node there.</li>
     <li>A click on a link sets its label, arrow and line; directions are seen from the selected node.</li>
     <li>Keys: 0 fits the map, \ folds both columns, Delete removes the selection, Ctrl/Cmd+Z undoes.</li>
-    <li>Several nodes: Ctrl/Cmd+click adds or removes one; Shift+drag on the canvas draws a frame around them (with Ctrl/Cmd: added to the selection); on a touch screen, hold a node, then tap more. In the search, the square selects all matches. The details then set the group of all of them at once.</li>
-    <li>List shows each group as a column of its nodes: + Member adds one, Enter the next; drag the blue point of a row onto another row to link them, a row into another column to change its group; a click on a column head folds it.</li>
+    <li>Several nodes: Ctrl/Cmd+click adds or removes one; Shift+drag on the canvas draws a frame around them (with Ctrl/Cmd: added to the selection); on a touch screen, hold a node, then tap more. In the search, the square selects all matches. The details then set the set of all of them at once.</li>
+    <li>List shows each set as a column of its nodes: + Member adds one, Enter the next; drag the blue point of a row onto another row to link them, a row into another column to change its set; a click on a column head folds it.</li>
     <li>Text shows the map as lines; Apply takes an edit over.</li>
   </ul>
   <h3>More</h3>
   <div class="btnrow"><button class="ghost" id="setDemo">Load the example</button><button class="ghost" id="setJsonImport">Restore an old backup (.json)</button></div>
   <h3>About</h3>
   <div class="about">
-    <p><strong><span class="brand">ergonoi Map</span></strong> · version 0.9.14</p>
+    <p><strong><span class="brand">ergonoi Map</span></strong> · version 0.9.15</p>
     <p>Author: Markus Schatzl</p>
     <p class="am"><span class="one">Technology is potential. Accessibility makes it matter.</span></p>
     <p class="al"><a href="https://github.com/ergonoi/ergonoi-map#readme" target="_blank" rel="noopener">Documentation <svg width="8" height="8" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1 9L9 1M9 1H3M9 1V7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a href="https://github.com/ergonoi/ergonoi-map" target="_blank" rel="noopener">Source code on GitHub <svg width="8" height="8" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1 9L9 1M9 1H3M9 1V7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a href="https://ergonoi.com" target="_blank" rel="noopener">ergonoi.com <svg width="8" height="8" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1 9L9 1M9 1H3M9 1V7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></p>
@@ -1043,7 +1044,7 @@ if (typeof module !== "undefined") module.exports = MapFormat;
     for (const n of state.nodes) if (!out.includes(n.color)) out.push(n.color);
     return out;
   }
-  const groupName = c => state.legend[c] || (c === BRAND.none ? "no group" : "");
+  const groupName = c => state.legend[c] || (c === BRAND.none ? "no set" : "");
   // ---------- Side panel: groups, arranging, file (a drawer below 1100 px) ----------
   // Hidden groups are a matter of this browser, not of the map: kept in localStorage.
   const HIDDEN = new Set((() => { try { return JSON.parse(localStorage.getItem(BRAND.storageKey + ".hidden") || "[]"); } catch (err) { return []; } })());
@@ -1107,15 +1108,15 @@ if (typeof module !== "undefined") module.exports = MapFormat;
     const TAG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3.5 12.5V4.5h8l9 9-8 8z"/><circle cx="8" cy="9" r="1.4"/></svg>';
     const TRASH = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4.5 6.5h15M9.5 6.5V4.5h5v2M6.5 6.5l1 13h9l1-13M10 10.5v6M14 10.5v6"/></svg>';
     const PLUS = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
-    let h = `<h3>Groups</h3>`;
+    let h = `<h3>Sets</h3>`;
     h += cols.map(c => {
       const n = state.nodes.filter(m => m.color === c).length, name = groupName(c), off = HIDDEN.has(c), none = c === BRAND.none;
       return `<div class="grp${off ? " off" : ""}" data-g="${esc(c)}">`
-        + (none ? `<span class="swb"><span class="sw" style="background:${esc(c)}"></span></span>` : `<button type="button" class="swb" data-gc="${esc(c)}" title="Colour, delete" aria-label="Menu of ${esc(name || "the group")}"><span class="sw" style="background:${esc(c)}"></span></button>`)
-        + (none ? `<span class="gn nameless">no group</span>` : `<input class="gn" data-gname="${esc(c)}" value="${esc(state.legend[c] || "")}" placeholder="unnamed" aria-label="Name of the group" title="Rename">`)
-        + `<span class="n">${n}</span>` + (none ? "" : `<button type="button" class="tagb" data-gtag="${esc(c)}" aria-pressed="${!!(state.stickers || {})[c]}" title="${(state.stickers || {})[c] ? "Shown as stickers on the linked nodes; click to show as nodes" : "Show as stickers on the linked nodes"}" aria-label="Stickers">${TAG}</button>`) + `<button type="button" class="eye" data-geye="${esc(c)}" aria-pressed="${!off}" title="${off ? "Show" : "Hide"} (press and hold: only this group)" aria-label="${off ? "Show" : "Hide"} ${esc(name || "the group")}">${off ? EYE_OFF : EYE}</button></div>`;
+        + (none ? `<span class="swb"><span class="sw" style="background:${esc(c)}"></span></span>` : `<button type="button" class="swb" data-gc="${esc(c)}" title="Colour, delete" aria-label="Menu of ${esc(name || "the set")}"><span class="sw" style="background:${esc(c)}"></span></button>`)
+        + (none ? `<span class="gn nameless">no set</span>` : `<input class="gn" data-gname="${esc(c)}" value="${esc(state.legend[c] || "")}" placeholder="unnamed" aria-label="Name of the set" title="Rename">`)
+        + `<span class="n">${n}</span>` + (none ? "" : `<button type="button" class="tagb" data-gtag="${esc(c)}" aria-pressed="${!!(state.stickers || {})[c]}" title="${(state.stickers || {})[c] ? "Shown as stickers on the linked nodes; click to show as nodes" : "Show as stickers on the linked nodes"}" aria-label="Stickers">${TAG}</button>`) + `<button type="button" class="eye" data-geye="${esc(c)}" aria-pressed="${!off}" title="${off ? "Show" : "Hide"} (press and hold: only this set)" aria-label="${off ? "Show" : "Hide"} ${esc(name || "the set")}">${off ? EYE_OFF : EYE}</button></div>`;
     }).join("");
-    h += `<button type="button" class="act" data-gadd="1">+ Add group</button>`;
+    h += `<button type="button" class="act" data-gadd="1">+ Add set</button>`;
     // a link to a sticker is a link: only nodes without any link count as unconnected
     const loose = state.nodes.filter(n => !isSticker(n) && !edgesOf(n.id).length).length;
     // Arrange, as rows like File: the two layouts, spacing with − and +, then the helpers as
@@ -1124,13 +1125,13 @@ if (typeof module !== "undefined") module.exports = MapFormat;
     const SW = on => `<span class="swt${on ? " on" : ""}" aria-hidden="true"></span>`;
     h += `<h3>Arrange</h3><div class="wide">`
       + `<button type="button" class="mrow" data-ar="untangle" title="Few crossings, short links">${ICO.untangle}Untangle</button>`
-      + `<button type="button" class="mrow" data-ar="groups" title="Groups as areas, ranked by their arrows">${ICO.groups}By groups</button>`
+      + `<button type="button" class="mrow" data-ar="groups" title="Sets as areas, ranked by their arrows">${ICO.groups}By sets</button>`
       + `<div class="mrow spc">${ICO.spacing}Spacing<span class="pm"><button type="button" data-ar="compact" title="Compact: close the gaps" aria-label="Less space">${ICO.minus}</button><button type="button" data-ar="loosen" title="Loosen: more room" aria-label="More space">${ICO.plus}</button></span></div>`
       + (pinsN ? `<button type="button" class="mrow" data-ar="unpin" title="Release every pinned node">${ICO.pin}Unpin all<span class="r">${pinsN}</span></button>` : "")
       + `</div>`
       + `<button type="button" class="mrow" data-ar="overlaps" title="Push overlapping nodes apart and mark crossing links">${ICO.overlaps}Check overlaps</button>`
       + `<button type="button" class="mrow" data-unconn="1" role="switch" aria-checked="${UNCONN}" title="Nodes without any link stand out; the others step back">${ICO.unconn}Unconnected<span class="r">${loose}</span>${SW(UNCONN)}</button>`
-      + `<button type="button" class="mrow" data-regions="1" role="switch" aria-checked="${REGIONS}" title="A soft area with its name behind each group">${ICO.areas}Group areas${SW(REGIONS)}</button>`;
+      + `<button type="button" class="mrow" data-regions="1" role="switch" aria-checked="${REGIONS}" title="A soft area with its name behind each set">${ICO.areas}Set areas${SW(REGIONS)}</button>`;
     const fileR = FILE.handle ? esc(FILE.name) : canFile ? "" : "download";
     h += `<h3>File</h3>
       <button type="button" class="mrow" data-f="open">${ICO.open}Open</button>
@@ -1140,7 +1141,7 @@ if (typeof module !== "undefined") module.exports = MapFormat;
       <button type="button" class="mrow" data-f="ver">${ICO.ver}Versions<span class="r">${versionCount || ""}</span></button>
       <button type="button" class="mrow" data-f="imp">${ICO.imp}Markmap<span class="r">import, export</span></button>
       <button type="button" class="mrow" data-f="print">${ICO.print}Print or PDF<span class="r">A4–A0</span></button>
-      <div class="narrow"><div class="sepl"></div><button type="button" class="mrow" data-f="set">${ICO.set}Help</button><p class="hint">Version 0.9.14</p></div>`;
+      <div class="narrow"><div class="sepl"></div><button type="button" class="mrow" data-f="set">${ICO.set}Help</button><p class="hint">Version 0.9.15</p></div>`;
     box.innerHTML = h;
   }
   let gPress = null, gPressAt = 0, gPressKey = "";
@@ -1154,7 +1155,7 @@ if (typeof module !== "undefined") module.exports = MapFormat;
     const before = [...HIDDEN];
     HIDDEN.clear(); for (const x of groupColors()) if (x !== c) HIDDEN.add(x);
     saveHidden(); drawNodes(); drawEdges(); renderSide();
-    $("barText").textContent = "Only " + (groupName(c) || "this group");
+    $("barText").textContent = "Only " + (groupName(c) || "this set");
     $("barUndo").classList.remove("hidden"); $("bar").classList.remove("hidden");
     $("barUndo").onclick = () => { HIDDEN.clear(); before.forEach(x => HIDDEN.add(x)); saveHidden(); drawNodes(); drawEdges(); renderSide(); $("bar").classList.add("hidden"); $("barUndo").onclick = () => { $("bar").classList.add("hidden"); undo(); }; };
     clearTimeout(barTimer); barTimer = setTimeout(() => $("bar").classList.add("hidden"), 6000);
@@ -1184,13 +1185,13 @@ if (typeof module !== "undefined") module.exports = MapFormat;
     }
     if (b.dataset.gtag) { toggleStickers(b.dataset.gtag); return; }
     if (b.dataset.gadd) {
-      const c = freeColors()[0]; if (!c) { notice("All colours of the list are in use; a group can take any other colour from its menu."); return; }
-      checkpoint("New group"); freshColor(c); state.legend[c] = "New group";
+      const c = freeColors()[0]; if (!c) { notice("All colours of the list are in use; a set can take any other colour from its menu."); return; }
+      checkpoint("New set"); freshColor(c); state.legend[c] = "New set";
       // a first node of the group, named like it (renaming the group renames it while it
       // still carries the group's name)
       const r = vp.getBoundingClientRect(), p = toWorld(r.left + r.width / 2, r.top + r.height / 2);
       const near = state.nodes.length ? freeSpotNear({ x: p.x, y: p.y, id: "_" }) : p;
-      const first = { id: uid(), title: "New group", color: c, x: near.x, y: near.y, pinned: false };
+      const first = { id: uid(), title: "New set", color: c, x: near.x, y: near.y, pinned: false };
       state.nodes.push(first); save(); redraw(); ensureVisible(first);
       sel.clear(); sel.add(first.id); drawNodes(); openDetail();
       renderSide();
@@ -1222,11 +1223,11 @@ if (typeof module !== "undefined") module.exports = MapFormat;
     sideEditing = false;
     const c = inp.dataset.gname, v = inp.value.trim();
     if (v !== (state.legend[c] || "")) {
-      checkpoint("Group renamed");
+      checkpoint("Set renamed");
       const old = state.legend[c] || "";
       if (v) state.legend[c] = v; else delete state.legend[c];
       // the first node of a new group takes the name the group is given
-      if (v && old === "New group") for (const n of state.nodes) if (n.color === c && n.title === old) n.title = v;
+      if (v && old === "New set") for (const n of state.nodes) if (n.color === c && n.title === old) n.title = v;
       save(); drawNodes(); drawEdges(); renderDetail();
     }
   });
@@ -1245,13 +1246,14 @@ if (typeof module !== "undefined") module.exports = MapFormat;
     const counts = state.nodes.length + (state.nodes.length === 1 ? " node" : " nodes") + " · " + state.edges.length + (state.edges.length === 1 ? " link" : " links");
     lbl(counts);
     const cs = groupColors().filter(c => state.nodes.some(n => n.color === c));
-    opt("Groups", () => { closePop(); openSide(true); }, "", `<span class="vst">${cs.slice(0, 12).map(c => `<i style="background:${esc(c)}"></i>`).join("")}</span>Groups`);
+    opt("Sets", () => { closePop(); openSide(true); }, "", `<span class="vst">${cs.slice(0, 12).map(c => `<i style="background:${esc(c)}"></i>`).join("")}</span>Sets`);
     sep();
     opt("New map", () => { closePop(); newMap(); });
     opt("Open a file", () => { closePop(); (canFile ? $("fileOpen") : $("fileLoad")).click(); });
     if (!FILE.handle) opt(canFile ? "Save to a file" : "Download (.txt)", () => { closePop(); (canFile ? $("fileNew") : $("fileDownload")).click(); });
     opt("Earlier versions", () => { closePop(); renderVersions(); $("dlgVersions").showModal(); });
     opt("Print or PDF", () => { closePop(); openPrint(); });
+    opt("Convert older map files", () => { closePop(); $("convertPick").value = ""; $("convertPick").click(); });
   }, $("titleBtn"));
 
   // Another colour for a whole group: the free colours of the palette (a colour in use
@@ -1261,8 +1263,8 @@ if (typeof module !== "undefined") module.exports = MapFormat;
   // the list, so that the group keeps its place in the bar.
   function recolorGroup(c, f) {
     if (c === f) return;
-    if (groupColors().includes(f)) { notice("That colour belongs to another group."); return; }
-    checkpoint("Group colour");
+    if (groupColors().includes(f)) { notice("That colour belongs to another set."); return; }
+    checkpoint("Set colour");
     for (const n of state.nodes) if (n.color === c) n.color = f;
     if (state.legend[c] !== undefined) {
       const next = {};
@@ -1280,20 +1282,20 @@ if (typeof module !== "undefined") module.exports = MapFormat;
   // Deleting a group: without nodes it just goes; with nodes the menu asks which group they
   // get instead (or no group), or deletes them as well.
   function deleteGroup(c, anchor) {
-    const name = groupName(c) || "the group", ns = state.nodes.filter(n => n.color === c);
+    const name = groupName(c) || "the set", ns = state.nodes.filter(n => n.color === c);
     const drop = (to, withNodes) => {
       closePop();
-      checkpoint("Group deleted");
+      checkpoint("Set deleted");
       if (withNodes) { const gone = new Set(ns.map(n => n.id)); state.edges = state.edges.filter(e => !gone.has(e.from) && !gone.has(e.to)); state.nodes = state.nodes.filter(n => !gone.has(n.id)); sel.clear(); rebuild(); }
       else for (const n of ns) n.color = to;
       delete state.legend[c]; if (state.stickers) delete state.stickers[c]; HIDDEN.delete(c); saveHidden();
       save(); redraw(); renderSide();
-      notice("Group " + name + " deleted" + (ns.length && !withNodes ? "; its " + ns.length + (ns.length === 1 ? " node is now in " : " nodes are now in ") + (groupName(to) || "no group") : withNodes ? " with its nodes" : "") + ".", true);
+      notice("Set " + name + " deleted" + (ns.length && !withNodes ? "; its " + ns.length + (ns.length === 1 ? " node is now in " : " nodes are now in ") + (groupName(to) || "no set") : withNodes ? " with its nodes" : "") + ".", true);
     };
     if (!ns.length) { drop(BRAND.none, false); return; }
     openPop("Delete " + name, () => {
       lbl(ns.length + (ns.length === 1 ? " node goes to" : " nodes go to"));
-      for (const g of [...groupColors().filter(x => x !== c && x !== BRAND.none), BRAND.none]) opt(groupName(g) || "unnamed", () => drop(g, false), "", `<span class="ln" style="background:${esc(g)}"></span>${esc(g === BRAND.none ? "no group" : groupName(g) || "unnamed")}`);
+      for (const g of [...groupColors().filter(x => x !== c && x !== BRAND.none), BRAND.none]) opt(groupName(g) || "unnamed", () => drop(g, false), "", `<span class="ln" style="background:${esc(g)}"></span>${esc(g === BRAND.none ? "no set" : groupName(g) || "unnamed")}`);
       sep();
       const del = opt("Delete the nodes as well", null, "danger");
       twoTap(del, "Tap again: delete " + ns.length + (ns.length === 1 ? " node" : " nodes"), () => drop(null, true));
@@ -1306,11 +1308,11 @@ if (typeof module !== "undefined") module.exports = MapFormat;
     if (on) state.stickers[c] = true; else delete state.stickers[c];
     for (const id of [...sel]) if (isSticker(nodeById(id))) sel.delete(id);
     save(); drawNodes(); drawEdges(); renderSide(); renderDetail();
-    notice((groupName(c) || "The group") + (on ? " is shown as stickers on the linked nodes." : " is shown as nodes again."), true);
+    notice((groupName(c) || "The set") + (on ? " is shown as stickers on the linked nodes." : " is shown as nodes again."), true);
   }
   function groupColorMenu(c, anchor) {
     const free = freeColors();
-    openPop(groupName(c) || "Group", () => {
+    openPop(groupName(c) || "Set", () => {
       lbl("Colour");
       for (const f of free) opt(f, () => { closePop(); recolorGroup(c, f); }, "", `<span class="ln" style="width:24px;height:3px;background:${esc(f)}"></span>${esc(BRAND.colorNames[f] || f.toUpperCase())}`);
       if (free.length) sep();
@@ -1321,7 +1323,7 @@ if (typeof module !== "undefined") module.exports = MapFormat;
       pop.appendChild(pick);
       opt("Other colour", () => pick.click());
       sep();
-      opt("Delete the group", () => { deleteGroup(c, anchor); }, "danger");
+      opt("Delete the set", () => { deleteGroup(c, anchor); }, "danger");
     }, anchor);
   }
   function fitHeader() { document.documentElement.style.setProperty("--hh", document.querySelector("header").offsetHeight + "px"); }
@@ -1514,7 +1516,7 @@ if (typeof module !== "undefined") module.exports = MapFormat;
     sel.clear(); for (const id of g.base) sel.add(id);
     for (const n of state.nodes) {
       const el = nodeEls.get(n.id); if (!el) continue;
-      const r = el.getBoundingClientRect(); if (!r.width) continue; // hidden groups, stickers
+      const r = el.getBoundingClientRect(); if (!r.width) continue; // hidden sets, stickers
       if (r.left < x2 && r.right > x1 && r.top < y2 && r.bottom > y1) sel.add(n.id);
     }
     drawNodes();
@@ -1567,7 +1569,7 @@ if (typeof module !== "undefined") module.exports = MapFormat;
   }
   function searchCount() {
     const n = SEARCH.hits.length;
-    $("searchCount").textContent = !SEARCH.q ? "" : n ? (SEARCH.i + 1) + " of " + n + (SEARCH.hidden ? " · " + SEARCH.hidden + " hidden" : "") : SEARCH.hidden ? "only in hidden groups" : "none";
+    $("searchCount").textContent = !SEARCH.q ? "" : n ? (SEARCH.i + 1) + " of " + n + (SEARCH.hidden ? " · " + SEARCH.hidden + " hidden" : "") : SEARCH.hidden ? "only in hidden sets" : "none";
   }
   function searchGo(step) {
     const n = SEARCH.hits.length; if (!n) return;
@@ -1684,26 +1686,26 @@ if (typeof module !== "undefined") module.exports = MapFormat;
   function closeDetail() { $("det").classList.add("hidden"); renderDetail(); }
   const vstick = c => `<span class="vst"><i style="background:${esc(c)}"></i></span>`;
   function groupChooser(ids, anchor) {
-    openPop("Group", () => {
+    openPop("Set", () => {
       const colors = [...new Set([...groupColors().filter(c => c !== BRAND.none), BRAND.none])];
       for (const c of colors) {
         const name = groupName(c) || "unnamed";
         opt(name, () => {
-          checkpoint("Group"); for (const id of ids) nodeById(id).color = c; save(); redraw(); closePop(); renderSide();
+          checkpoint("Set"); for (const id of ids) nodeById(id).color = c; save(); redraw(); closePop(); renderSide();
           if (HIDDEN.has(c)) notice(name + " is hidden, and the node with it; the eye in the left column shows it.", true);
           else if (state.stickers && state.stickers[c]) notice(name + " is shown as stickers; the node now appears as a sticker on the nodes linked to it.", true);
         }, ids.every(id => nodeById(id).color === c) ? "cur" : "", `<span class="ln" style="background:${esc(c)}"></span>${esc(name)}`);
       }
       if (freeColors().length) {
-        const nb = opt("New group", () => {
+        const nb = opt("New set", () => {
           const row = document.createElement("div"); row.className = "row";
-          row.innerHTML = `<input aria-label="Name of the new group" placeholder="Name of the new group"><button class="ok" aria-label="Apply">✓</button>`;
+          row.innerHTML = `<input aria-label="Name of the new set" placeholder="Name of the new set"><button class="ok" aria-label="Apply">✓</button>`;
           nb.replaceWith(row);
           const inp = row.querySelector("input"); inp.focus();
           const apply = () => {
             const v = inp.value.trim(); if (!v) { closePop(); return; }
             const c = freeColors()[0];
-            checkpoint("New group"); freshColor(c); state.legend[c] = v; for (const id of ids) nodeById(id).color = c;
+            checkpoint("New set"); freshColor(c); state.legend[c] = v; for (const id of ids) nodeById(id).color = c;
             save(); redraw(); closePop(); renderSide();
           };
           row.querySelector(".ok").onclick = apply;
@@ -1717,12 +1719,12 @@ if (typeof module !== "undefined") module.exports = MapFormat;
     const box = $("det"); if (!box) return;
     if (box.contains(document.activeElement) && /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return; // not while typing
     const ids = [...sel].filter(id => nodeById(id));
-    if (!ids.length) { box.innerHTML = `<div class="empty">Tap a node to see its group, links and note.</div>`; if (!wide()) box.classList.add("hidden"); return; }
+    if (!ids.length) { box.innerHTML = `<div class="empty">Tap a node to see its set, links and note.</div>`; if (!wide()) box.classList.add("hidden"); return; }
     const x = '<button class="x" data-dx="1" aria-label="Close">×</button>';
     if (ids.length > 1) {
       const cs = [...new Set(ids.map(id => nodeById(id).color))];
-      box.innerHTML = `<div class="grab"></div><div class="dh"><div class="tw"><div style="font:600 20px var(--font-head)">${ids.length} nodes</div><div class="sub">${cs.length} ${cs.length === 1 ? "group" : "groups"}</div></div>${x}</div>
-        <div class="kv"><div class="k">Groups</div><div><button class="v" data-dgroup="1"><span class="vst">${cs.map(c => `<i style="background:${esc(c)}"></i>`).join("")}</span>${esc(cs.map(c => groupName(c) || "unnamed").join(", "))}</button></div></div>
+      box.innerHTML = `<div class="grab"></div><div class="dh"><div class="tw"><div style="font:600 20px var(--font-head)">${ids.length} nodes</div><div class="sub">${cs.length} ${cs.length === 1 ? "set" : "sets"}</div></div>${x}</div>
+        <div class="kv"><div class="k">Sets</div><div><button class="v" data-dgroup="1"><span class="vst">${cs.map(c => `<i style="background:${esc(c)}"></i>`).join("")}</span>${esc(cs.map(c => groupName(c) || "unnamed").join(", "))}</button></div></div>
         <div class="acts"><button data-dpin="1">${ids.every(id => nodeById(id).pinned) ? "Release" : "Keep in place"}</button><button class="danger" data-ddel="1">Delete ${ids.length} nodes</button></div>`;
       return;
     }
@@ -1730,7 +1732,7 @@ if (typeof module !== "undefined") module.exports = MapFormat;
     const others = links.map(e => ({ e, m: nodeById(e.from === n.id ? e.to : e.from) })).filter(o => o.m);
     // The heading: the group as a stick (click: another group) and the name (click: edit).
     const arrow = o => `<span class="dir" role="button" data-dedge="${esc(o.e.id)}" title="Link from ${esc(n.title)}: arrow, label, line">${ARROW_ICON(dirFrom(o.e, n.id))}</span>`;
-    box.innerHTML = `<div class="grab"></div><div class="dh"><div class="tw"><div class="cap">Node</div><div class="hrow"><button class="stk" data-dgroup="1" title="Group: ${esc(groupName(n.color) || "unnamed")}. Click to change" aria-label="Group ${esc(groupName(n.color) || "unnamed")}, change"><i style="background:${esc(n.color)}"></i></button><span class="fwrap"><input id="detTitle" value="${esc(n.title)}" aria-label="Name of the node" title="Click to edit"><button type="button" class="fclear" data-fclear="detTitle" aria-label="Clear the name" title="Clear">${CLEAR}</button></span></div><div class="sub">${esc(groupName(n.color) || "no group")} · ${others.length} ${others.length === 1 ? "link" : "links"}${n.pinned ? " · pinned" : ""}</div></div>${x}</div>
+    box.innerHTML = `<div class="grab"></div><div class="dh"><div class="tw"><div class="cap">Node</div><div class="hrow"><button class="stk" data-dgroup="1" title="Set: ${esc(groupName(n.color) || "unnamed")}. Click to change" aria-label="Set ${esc(groupName(n.color) || "unnamed")}, change"><i style="background:${esc(n.color)}"></i></button><span class="fwrap"><input id="detTitle" value="${esc(n.title)}" aria-label="Name of the node" title="Click to edit"><button type="button" class="fclear" data-fclear="detTitle" aria-label="Clear the name" title="Clear">${CLEAR}</button></span></div><div class="sub">${esc(groupName(n.color) || "no set")} · ${others.length} ${others.length === 1 ? "link" : "links"}${n.pinned ? " · pinned" : ""}</div></div>${x}</div>
       ${others.length ? `<div class="kv">${others.map((o, i) => `<div class="k">${i ? "" : "Links"}</div><div><button class="v" data-dgo="${esc(o.m.id)}">${arrow(o)}${vstick(o.m.color)}${esc(o.m.title)}${o.e.label ? ` <span style="color:var(--muted);font-size:14px">· ${esc(o.e.label)}</span>` : ""}</button></div>`).join("")}</div>` : ""}
       <h4>Note</h4><span class="fwrap note"><textarea id="detNote" maxlength="5000" placeholder="More about this node: text, a link, an address">${esc(n.note || "")}</textarea><button type="button" class="fclear" data-fclear="detNote" aria-label="Clear the note" title="Clear">${CLEAR}</button></span>
       <div class="acts"><button class="primary" data-dnew="1">+ Linked node</button><button data-dlink="1">Link to</button><button class="danger" data-ddel="1">Delete</button></div>
@@ -1992,11 +1994,11 @@ if (typeof module !== "undefined") module.exports = MapFormat;
   // Groups: each group as a compact block (a grid without links, a small force layout
   // with them), the blocks on a ring around the centre, far enough apart not to touch.
   function layoutCluster() {
-    const groups = new Map();
-    for (const n of state.nodes) { if (!groups.has(n.color)) groups.set(n.color, []); groups.get(n.color).push(n); }
+    const sets = new Map();
+    for (const n of state.nodes) { if (!sets.has(n.color)) sets.set(n.color, []); sets.get(n.color).push(n); }
     const save0 = new Map(state.nodes.map(n => [n.id, { x: n.x, y: n.y }]));
     const blocks = [];
-    for (const [c, members] of groups) {
+    for (const [c, members] of sets) {
       const local = state.edges.filter(e => { const a = nodeById(e.from), b = nodeById(e.to); return a && b && a.color === c && b.color === c; });
       const rel = new Map();
       if (local.length) {
@@ -2407,9 +2409,9 @@ if (typeof module !== "undefined") module.exports = MapFormat;
     crossing.clear();
     const targets = layoutByGroups();
     if (!targets.size) { notice("Nothing to move."); return; }
-    checkpoint("Arranged by groups");
+    checkpoint("Arranged by sets");
     REGIONS = true; saveRegions();
-    animateTo(targets, () => { drawNodes(); drawEdges(); save(); fitView(); renderSide(); const n = countCrossings(); notice("Arranged by groups" + (n ? "; " + n + (n === 1 ? " crossing." : " crossings.") : "; no crossing links."), true); });
+    animateTo(targets, () => { drawNodes(); drawEdges(); save(); fitView(); renderSide(); const n = countCrossings(); notice("Arranged by sets" + (n ? "; " + n + (n === 1 ? " crossing." : " crossings.") : "; no crossing links."), true); });
   }
   // Areas behind the groups: a soft rectangle around each group's nodes, with its name.
   let REGIONS = (() => { try { return localStorage.getItem(BRAND.storageKey + ".regions") === "1"; } catch (err) { return false; } })();
@@ -2480,7 +2482,7 @@ if (typeof module !== "undefined") module.exports = MapFormat;
     const fit = printFit(printSel.fmt, printSel.land);
     $("prHint").textContent = fit.pt >= MIN_PT
       ? `The text of the nodes prints at ${fit.pt.toFixed(1)} pt on ${printSel.fmt} ${printSel.land ? "landscape" : "portrait"}.`
-      : `On ${printSel.fmt} the text prints at only ${fit.pt.toFixed(1)} pt, below the ${MIN_PT} pt that stay readable${printSel.fmt === "A0" ? "; the map is larger than A0 allows. Hiding groups or Compact makes it smaller." : "; " + rec + " keeps it readable."}`;
+      : `On ${printSel.fmt} the text prints at only ${fit.pt.toFixed(1)} pt, below the ${MIN_PT} pt that stay readable${printSel.fmt === "A0" ? "; the map is larger than A0 allows. Hiding sets or Compact makes it smaller." : "; " + rec + " keeps it readable."}`;
   }
   function doPrint() {
     const fit = printFit(printSel.fmt, printSel.land), bx = fit.bx;
@@ -2603,7 +2605,7 @@ if (typeof module !== "undefined") module.exports = MapFormat;
     const pinned = state.nodes.filter(n => n.pinned).length;
     const cmd = (icon, name, what, fn) => opt(name, fn, "cmd", `${icon}<span class="ct"><span>${esc(name)}</span><span class="cd">${esc(what)}</span></span>`);
     cmd(ICO.untangle, "Untangle", "Few crossings, short links", () => { closePop(); untangle(); });
-    cmd(ICO.groups, "By groups", "Groups as areas, ranked by the arrows", () => { closePop(); byGroups(); });
+    cmd(ICO.groups, "By sets", "Sets as areas, ranked by the arrows", () => { closePop(); byGroups(); });
     if (pinned) cmd(ICO.untangle, "Untangle all", "Pinned nodes too", () => { closePop(); untangle(undefined, false); });
     cmd(ICO.plus, "Loosen", "More room between the nodes", () => { closePop(); loosen(); });
     cmd(ICO.minus, "Compact", "Close the gaps, keep the order", () => { closePop(); compact(); });
@@ -2761,6 +2763,24 @@ if (typeof module !== "undefined") module.exports = MapFormat;
   $("emptyDemo").onclick = () => { checkpoint("Example loaded"); demo(); };
   $("emptyAdd").onclick = () => $("btnAdd").click();
   $("emptyList").onclick = () => { showView("list"); lvNewGroup = true; renderList(); };
+  // Converts map files of a former form into the present one (docs/format.md) without opening
+  // them: every chosen file comes back as a download under its own name. The map itself is
+  // not touched.
+  $("convertPick").addEventListener("change", async ev => {
+    const files = [...ev.target.files]; if (!files.length) return;
+    const done = [], same = [], failed = [];
+    for (const f of files) {
+      const text = await f.text();
+      const parsed = MapFormat.parse(text);
+      if (parsed.errors.length) { failed.push(f.name + " (" + parsed.errors[0] + ")"); continue; }
+      const out = MapFormat.write(MapFormat.toModel(parsed, nextSnow, uuid));
+      if (out === text || out === text + "\n") { same.push(f.name); continue; }
+      download(f.name.replace(/(\.txt)?$/i, ".txt"), "text/plain", out);
+      done.push(f.name);
+      await new Promise(r => setTimeout(r, 400)); // browsers refuse many downloads at once
+    }
+    notice([done.length ? done.length + " converted and downloaded: " + done.join(", ") : "", same.length ? same.length + " already in the present form: " + same.join(", ") : "", failed.length ? "not converted: " + failed.join("; ") : ""].filter(Boolean).join(" · ") || "Nothing to convert.", true);
+  });
   $("emptyOpen").onclick = () => (canFile ? $("fileOpen") : $("fileLoad")).click();
   // How to install, on the site only (not in the single file) and not when already installed.
   (() => {
@@ -2814,14 +2834,9 @@ if (typeof module !== "undefined") module.exports = MapFormat;
   const machine = (() => { try { let m = Number(localStorage.getItem(BRAND.storageKey + ".machine")); if (!Number.isInteger(m) || m < 0 || m > 1023 || localStorage.getItem(BRAND.storageKey + ".machine") === null) { m = Math.floor(Math.random() * 1024); localStorage.setItem(BRAND.storageKey + ".machine", String(m)); } return m; } catch (err) { return Math.floor(Math.random() * 1024); } })();
   const nextSnow = MapFormat.snowflakes(machine);
   const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16)));
-  // The facet a new node gets: the one most nodes of the map carry, else none.
-  function mapFacet(st = state) {
-    const count = new Map();
-    for (const n of st.nodes) for (const f of n.facets || []) count.set(f, (count.get(f) || 0) + 1);
-    let best = "none", k = 0;
-    for (const [f, c] of count) if (c > k) { best = f; k = c; }
-    return best;
-  }
+  // The facet a new node gets: #facet-none, until the map is integrated with ergonoi Agenda
+  // more closely. Facets a node already carries are kept.
+  function mapFacet() { return "none"; }
   // Gives every node and set its Snowflake and facet, once. Returns true if anything changed.
   function ensureIds(st = state) {
     let changed = false;
@@ -2996,7 +3011,7 @@ if (typeof module !== "undefined") module.exports = MapFormat;
     let h = "";
     for (const c of listColumns()) {
       const mem = state.nodes.filter(n => n.color === c), fold = FOLDED.has(c) && !narrowList();
-      h += `<section class="lvc${fold ? " fold" : ""}" data-c="${esc(c)}"><button type="button" class="lvh" data-lvh="${esc(c)}" title="${fold ? "Unfold" : narrowList() ? "All groups" : "Fold"}"><i style="background:${esc(c)}"></i><span class="lvt">${esc(groupName(c) || "unnamed")}</span><span class="lvk">${mem.length}</span></button>`;
+      h += `<section class="lvc${fold ? " fold" : ""}" data-c="${esc(c)}"><button type="button" class="lvh" data-lvh="${esc(c)}" title="${fold ? "Unfold" : narrowList() ? "All sets" : "Fold"}"><i style="background:${esc(c)}"></i><span class="lvt">${esc(groupName(c) || "unnamed")}</span><span class="lvk">${mem.length}</span></button>`;
       for (const n of mem) {
         const on = sel.has(n.id), k = edgesOf(n.id).length;
         h += `<div class="lvr${on ? " sel" : ""}${q && !hits.has(n.id) ? " dim" : ""}" data-nid="${esc(n.id)}">`
@@ -3009,8 +3024,8 @@ if (typeof module !== "undefined") module.exports = MapFormat;
       h += `<button type="button" class="lvadd" data-lvadd="${esc(c)}">+ Member</button></section>`;
     }
     h += lvNewGroup
-      ? `<div class="lvnewg"><input id="lvGroupName" placeholder="Name of the new group" maxlength="60" aria-label="Name of the new group"></div>`
-      : `<button type="button" class="lvnew" data-lvgroup="1">+ Group</button>`;
+      ? `<div class="lvnewg"><input id="lvGroupName" placeholder="Name of the new set" maxlength="60" aria-label="Name of the new set"></div>`
+      : `<button type="button" class="lvnew" data-lvgroup="1">+ Set</button>`;
     box.innerHTML = h;
     const ed = box.querySelector("[data-lved]"); if (ed) { ed.focus(); ed.select(); }
     if (lvNewGroup) $("lvGroupName").focus();
@@ -3028,7 +3043,7 @@ if (typeof module !== "undefined") module.exports = MapFormat;
     if (!narrowList()) return;
     const cur = lvCurrent();
     $("lvTabs").innerHTML = listColumns().map(c => `<button type="button" data-lvtab="${esc(c)}" aria-current="${c === cur}"><i style="background:${esc(c)}"></i>${esc(groupName(c) || "unnamed")}</button>`).join("")
-      + `<button type="button" data-lvtab="+" aria-label="New group">+ Group</button>`;
+      + `<button type="button" data-lvtab="+" aria-label="New set">+ Set</button>`;
     $("lvTabs").querySelector('[aria-current="true"]')?.scrollIntoView({ inline: "nearest", block: "nearest" });
   }
   let lvTabT = 0;
@@ -3117,8 +3132,8 @@ if (typeof module !== "undefined") module.exports = MapFormat;
       ev.preventDefault();
       const v = ev.target.value.trim(); lvNewGroup = false; ev.target.blur();
       if (!v) { renderList(); return; }
-      const c = freeColors()[0]; if (!c) { notice("All colours of the list are in use; a group can take any other colour from its menu."); renderList(); return; }
-      checkpoint("New group"); freshColor(c); state.legend[c] = v; save(); renderSide();
+      const c = freeColors()[0]; if (!c) { notice("All colours of the list are in use; a set can take any other colour from its menu."); renderList(); return; }
+      checkpoint("New set"); freshColor(c); state.legend[c] = v; save(); renderSide();
       listNewMember(c);
     }
   });
@@ -3133,7 +3148,7 @@ if (typeof module !== "undefined") module.exports = MapFormat;
     if (b && b.dataset.lvh !== undefined) {
       const c = b.dataset.lvh;
       if (narrowList()) {
-        openPop("Groups", () => { for (const g of listColumns()) opt(groupName(g) || "unnamed", () => { closePop(); $("lvCols").querySelector(`.lvc[data-c="${CSS.escape(g)}"]`)?.scrollIntoView({ inline: "center", block: "nearest" }); }, g === c ? "cur" : "", `<span class="ln" style="background:${esc(g)}"></span>${esc(groupName(g) || "unnamed")}`); }, b);
+        openPop("Sets", () => { for (const g of listColumns()) opt(groupName(g) || "unnamed", () => { closePop(); $("lvCols").querySelector(`.lvc[data-c="${CSS.escape(g)}"]`)?.scrollIntoView({ inline: "center", block: "nearest" }); }, g === c ? "cur" : "", `<span class="ln" style="background:${esc(g)}"></span>${esc(groupName(g) || "unnamed")}`); }, b);
         return;
       }
       FOLDED.has(c) ? FOLDED.delete(c) : FOLDED.add(c); saveFolded(); renderList(); return;
@@ -3205,7 +3220,7 @@ if (typeof module !== "undefined") module.exports = MapFormat;
     if (g.moved) {
       const n = nodeById(g.id);
       if (n && col && col.dataset.c !== n.color) {
-        checkpoint("Group"); const ids = sel.has(n.id) ? [...sel] : [n.id];
+        checkpoint("Set"); const ids = sel.has(n.id) ? [...sel] : [n.id];
         for (const id of ids) { const m = nodeById(id); if (m) m.color = col.dataset.c; }
         save(); redraw(); renderSide();
         notice((ids.length === 1 ? n.title : ids.length + " nodes") + " → " + (groupName(col.dataset.c) || "unnamed"), true);

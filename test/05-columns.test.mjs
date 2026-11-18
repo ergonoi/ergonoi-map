@@ -73,8 +73,8 @@ await p.screenshot({ path: "m-stickers.png" });
 // delete a group with nodes: they go to another group
 const gcount = await p.evaluate(() => window.__map.state().nodes.filter(n => n.color === "#2B3BD6").length);
 await p.evaluate(() => document.querySelector('#side [data-gc="#2B3BD6"]').click()); await sleep(200);
-await p.evaluate(() => [...document.querySelectorAll("#pop .opt")].find(o => o.textContent.startsWith("Delete the group")).click()); await sleep(300);
-await p.evaluate(() => [...document.querySelectorAll("#pop .opt")].find(o => o.textContent === "no group").click()); await sleep(300);
+await p.evaluate(() => [...document.querySelectorAll("#pop .opt")].find(o => o.textContent.startsWith("Delete the set")).click()); await sleep(300);
+await p.evaluate(() => [...document.querySelectorAll("#pop .opt")].find(o => o.textContent === "no set").click()); await sleep(300);
 check(await p.evaluate(n => !window.__map.state().legend["#2B3BD6"] && window.__map.state().nodes.filter(m => m.color === "#B8B4B4").length >= n, gcount), "deleting a group moves its nodes to the chosen group");
 // Unpin all in the left column
 await p.evaluate(() => { const st = window.__map.state(); st.nodes[0].pinned = true; st.nodes[1].pinned = true; document.querySelector('#side [data-unconn]').click(); document.querySelector('#side [data-unconn]').click(); }); await sleep(300);
