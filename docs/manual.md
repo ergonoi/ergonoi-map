@@ -190,6 +190,10 @@ heights and corners as in ergonoi Agenda. `test/22-contract.test.mjs` checks the
 against it on a desktop and a phone. Maps a browser kept under the former name of the
 product are moved to the current one when the page opens.
 
+When the system is set to dark, the map is dark as well, with the values of ergonoi Agenda:
+ground #1A1A1A, the header on the ground with a 3 px stick of Wisteria below it, selected nodes
+and links being drawn in Wisteria. Printing stays light.
+
 ## Fonts
 
 Inter, IBM Plex Sans, IBM Plex Mono and Mona Sans Mono Bold (Latin subset, for the ergonoi

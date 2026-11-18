@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>@@BRAND_TITLE@@</title>
-<meta name="theme-color" content="@@THEME_COLOR@@">
+<meta name="theme-color" content="@@THEME_COLOR@@" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1A1A1A" media="(prefers-color-scheme: dark)">
 <meta name="description" content="An open mind map, lightweight and confidential by design.">
 @@PWA_HEAD@@
 <style>
@@ -118,7 +119,7 @@
   #side .mrow .r { margin-left:auto; color:var(--muted); font-size:14px; max-width:50%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   #side .sepl { border-top:.5px solid var(--line); margin:10px 0; }
   #side .hint { font-size:14px; color:var(--muted); padding:4px 20px; margin:0; }
-  #side .mrow .swt { flex:none; width:30px; height:18px; border-radius:9px; background:#DAD7D7; position:relative; margin-left:auto; }
+  #side .mrow .swt { flex:none; width:30px; height:18px; border-radius:9px; background:var(--swt, #DAD7D7); position:relative; margin-left:auto; }
   #side .mrow .r + .swt { margin-left:10px; }
   #side .mrow .swt::after { content:""; position:absolute; top:2px; left:2px; width:14px; height:14px; border-radius:50%; background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.25); transition:left .15s; }
   #side .mrow .swt.on { background:var(--ok); }
@@ -127,7 +128,7 @@
   #side .mrow.spc .pm button { min-height:32px; min-width:32px; padding:0; display:inline-flex; align-items:center; justify-content:center; color:var(--fg2); }
   #side .srow { display:flex; align-items:center; gap:10px; width:100%; min-height:38px; padding:0 16px 0 20px; border:0; border-radius:0; text-align:left; font-size:15px; color:var(--fg); }
   #side .srow .n { margin-left:auto; color:var(--muted); font-size:12px; }
-  #side .srow .swt { margin-left:auto; flex:none; width:30px; height:18px; border-radius:9px; background:#DAD7D7; position:relative; transition:background .15s; }
+  #side .srow .swt { margin-left:auto; flex:none; width:30px; height:18px; border-radius:9px; background:var(--swt, #DAD7D7); position:relative; transition:background .15s; }
   #side .srow .n + .swt { margin-left:10px; }
   #side .srow .swt::after { content:""; position:absolute; top:2px; left:2px; width:14px; height:14px; border-radius:50%; background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.25); transition:left .15s; }
   #side .srow .swt.on { background:var(--ok); }
@@ -411,7 +412,7 @@
   dialog .btnrow { display:flex; flex-wrap:wrap; gap:8px; }
   dialog .mrow { display:flex; align-items:center; gap:14px; width:100%; min-height:48px; padding:0; border:0; border-bottom:.5px solid var(--line); border-radius:0; background:transparent; text-align:left; font-size:17px; color:var(--fg); }
   dialog .mrow small { display:block; font-size:14px; color:var(--muted); margin-top:2px; }
-  dialog .mrow .swt { flex:none; width:30px; height:18px; border-radius:9px; background:#DAD7D7; position:relative; margin-left:auto; }
+  dialog .mrow .swt { flex:none; width:30px; height:18px; border-radius:9px; background:var(--swt, #DAD7D7); position:relative; margin-left:auto; }
   dialog .mrow .swt::after { content:""; position:absolute; top:2px; left:2px; width:14px; height:14px; border-radius:50%; background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.25); transition:left .15s; }
   dialog .mrow .swt.on { background:var(--ok); }
   dialog .mrow .swt.on::after { left:14px; }
@@ -443,6 +444,21 @@
     * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
   }
   dialog li { margin:2px 0; }
+  /* Dark mode (design tokens, as in ergonoi Agenda): the plain surface, the header too, with a
+     stick of the header colour below it; with the ergonoi look a hairline. Print stays light. */
+  @media screen and (prefers-color-scheme: dark) {
+    :root { --page:#1A1A1A; --side:#1A1A1A; --fg:#F0F0F0; --fg2:#A8A4A4; --muted:#8A8686;
+      --line:rgba(255,255,255,.18); --hover:#242424; --action:#2C2C2C; --action-fg:#F0F0F0;
+      --action-primary:#C490D1; --danger:#FF5A3A; --select:#C490D1; --veil:rgba(26,26,26,.8); --swt:#3C3C3C; }
+    header { background:var(--page); border-bottom:3px solid var(--header-bg); --header-fg:#F0F0F0; color:#F0F0F0; --fg:#F0F0F0; --fg2:#A8A4A4; --muted:#8A8686; }
+    html.ergonoi { --action:#2C2C2C; }
+    html.ergonoi header { border-bottom-color:#C490D1; }
+    #titleBtn .brand, html.ergonoi #titleBtn .brand { color:var(--fg2); }
+    button.primary { color:#1A1A1A; }
+    html.ergonoi button.primary { background:var(--action); color:var(--fg); }
+    .node .lh { color:#1A1A1A; }
+    #sdim { background:rgba(0,0,0,.5); }
+  }
 </style>
 </head>
 <body>
