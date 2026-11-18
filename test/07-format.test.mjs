@@ -12,6 +12,7 @@ check(await p.evaluate(() => !document.getElementById("empty").classList.contain
 check(await p.evaluate(() => localStorage.getItem("ergonoi-map") === null), "nothing written on open");
 await p.click("#emptyDemo"); await sleep(1500);
 const t1 = await p.evaluate(() => window.__map.toText());
+check(/ #node-\d+/.test(t1) && /#(with|to|from|both)-\d+/.test(t1) && !/#id-|#link-/.test(t1), "written with #node-… and one tag per link, no tag of ergonoi Agenda");
 console.log(t1.split("\n").slice(0, 7).join("\n"));
 // round trip
 const rt = await p.evaluate(() => { const a = window.__map.snapshot(); const n = window.__map.fromText(window.__map.toText(), a); const key = s => JSON.stringify([s.nodes.map(n => [n.id, n.title, n.color, Math.round(n.x), Math.round(n.y), !!n.pinned, n.note || ""]).sort(), s.edges.map(e => [e.from, e.to, e.directed].sort().join()).sort(), s.legend]); return key(a) === key(n); });
@@ -24,10 +25,10 @@ await p.evaluate(ids => {
   const ta = document.getElementById("mapText"); let lines = ta.value.split("\n");
   // rename, add a link only on one side, delete a line, add a new line without id, a directed link
   lines = lines.map(l => l.startsWith("Old town ") ? l.replace("Old town ", "Old town centre ") : l);
-  lines = lines.map(l => l.startsWith("Lake shore ") ? l.replace(" #at-", " #id-" + ids["Pack the tent"] + " #link-to #at-") : l);
+  lines = lines.map(l => l.startsWith("Lake shore ") ? l.replace(" #at-", " #to-" + ids["Pack the tent"] + " #at-") : l);
   lines = lines.filter(l => !l.startsWith("How many nights?"));
-  lines = lines.map(l => l.startsWith("Mountain hut ") ? l.replace(/ #id-(\d+) #link-plain/, "") : l); // drops its link to Places
-  lines.push("Swim at dawn {{bring towels}} #group-places #id-" + ids["Lake shore"] + " #link-plain");
+  lines = lines.map(l => l.startsWith("Mountain hut ") ? l.replace(/ #with-(\d+)/, "") : l); // drops its link to Places
+  lines.push("Swim at dawn {{bring towels}} #group-places #with-" + ids["Lake shore"]);
   ta.value = lines.join("\n");
 }, ids);
 await p.click("#textApply"); await sleep(300); console.log("apply msg:", await p.evaluate(() => document.getElementById("textMsg").className + " " + document.getElementById("textMsg").textContent));
@@ -38,16 +39,16 @@ check(st.edges.some(e => e.directed && e.from === "n" + ids["Lake shore"] && e.t
 check(!byT["How many nights?"] && !st.edges.some(e => e.to === "n" + ids["How many nights?"] || e.from === "n" + ids["How many nights?"]), "deleted line removes node and links");
 check(!st.edges.some(e => [e.from, e.to].sort().join() === ["n" + ids["Mountain hut"], "n" + ids["Places"]].sort().join()), "link dropped on one side is removed");
 check(byT["Swim at dawn"] && byT["Swim at dawn"].note === "bring towels" && st.edges.some(e => e.from === byT["Swim at dawn"].id || e.to === byT["Swim at dawn"].id), "new line becomes a node with note and link");
-check(await p.evaluate(() => document.getElementById("mapText").value.includes("#link-from")), "the other side gets #link-from written back");
+check(await p.evaluate(id => document.getElementById("mapText").value.includes("#from-" + id), ids["Lake shore"]), "the other side gets #from-… written back");
 // faulty text
-await p.evaluate(() => { const ta = document.getElementById("mapText"); ta.value = ta.value + "\nBroken #id-999 #id-1"; });
+await p.evaluate(() => { const ta = document.getElementById("mapText"); ta.value = ta.value + "\nBroken #node-999 #linked-1"; });
 await p.click("#textApply"); await sleep(200);
 const msg = await p.evaluate(() => document.getElementById("textMsg").textContent);
 console.log("msg:", msg);
-check(/no #link-plain/.test(msg), "faulty line reported, nothing applied");
+check(/unknown tag #linked-1/.test(msg), "faulty line reported, nothing applied");
 await p.click("#tabMap"); await sleep(200);
 check(await p.evaluate(() => document.getElementById("tabText").getAttribute("aria-pressed") === "true"), "stays in Text while faulty");
-await p.evaluate(() => { const ta = document.getElementById("mapText"); ta.value = ta.value.replace("\nBroken #id-999 #id-1", ""); });
+await p.evaluate(() => { const ta = document.getElementById("mapText"); ta.value = ta.value.replace("\nBroken #node-999 #linked-1", ""); });
 await p.click("#tabMap"); await sleep(400);
 await p.screenshot({ path: OUT + "/map-after-text.png" });
 // unreadable data kept aside

@@ -27,7 +27,7 @@ check(await p.evaluate(() => document.querySelectorAll(".node.bg").length > 5 &&
 await p.evaluate(() => document.querySelector('#side [data-unconn]').click()); await sleep(200);
 // edge label + both arrows via state + format roundtrip
 const t = await p.evaluate(() => { const st = window.__map.state(); const e = st.edges[0]; e.label = "needs approval"; e.both = true; e.directed = true; e.dashed = true; return window.__map.toText(); });
-check(/#link-both #dashed #label-"needs approval"/.test(t), "text carries both arrows, dashed, label");
+check(/#both-\d+ #dashed #label-"needs approval"/.test(t), "text carries both arrows, dashed, label");
 const back = await p.evaluate(t => { const s2 = window.__map.fromText(t, window.__map.snapshot()); const e = s2.edges.find(e => e.label); return e && e.both && e.dashed && e.label; }, t);
 check(back === "needs approval", "label read back from text");
 await p.evaluate(() => { document.querySelector("#tabMap").click(); }); await p.mouse.click(700, 830); await sleep(300);

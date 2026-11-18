@@ -6,6 +6,7 @@ const p = await b.newPage(); const errs = []; p.on("pageerror", e => errs.push(e
 await p.setViewport({ width: 1440, height: 900, deviceScaleFactor: 2 });
 await p.goto(process.env.MAP_URL); await sleep(800);
 // a map with arrows: project -> formats -> audiences, documents hang below the project
+// (written in the former form, #id-… #link-…, which is still read)
 await p.evaluate(() => {
   const text = `Group: Projekt #group-projekt #color-460A46
 Group: Formate #group-formate #color-FF2E00

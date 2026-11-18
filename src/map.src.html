@@ -476,7 +476,7 @@
 </div>
 <div id="listView" class="hidden"><nav id="lvTabs" aria-label="Groups"></nav><div id="lvScroll"><div id="lvCols"></div><svg id="lvArcs" aria-hidden="true"></svg></div></div>
 <div id="textView" class="hidden">
-  <div class="tbar"><span class="hint">One line per node: text, {{note}}, #id-…, #group-…, then for each link #id-… #link-plain / -to / -from / -both, optionally #dashed and #label-"…", then #at-x,y, #pinned.</span><button class="sec" id="textCopy">Copy all</button><button class="primary" id="textApply">Apply</button></div>
+  <div class="tbar"><span class="hint">One line per node: text, {{note}}, #node-…, #group-…, then for each link #with-… (no direction), #to-…, #from-… or #both-…, optionally #dashed and #label-"…", then #at-x,y, #pinned.</span><button class="sec" id="textCopy">Copy all</button><button class="primary" id="textApply">Apply</button></div>
   <div class="tmsg hidden" id="textMsg"></div>
   <textarea id="mapText" spellcheck="false" autocapitalize="none" autocomplete="off" autocorrect="off" aria-label="The map as text"></textarea>
 </div>
@@ -2602,9 +2602,11 @@
   // ======================================================================
   // The text format (docs/format.md): one line per node, as in the agenda.
   //   Group: <name> #group-<key> #color-RRGGBB
-  //   <text> {{<note>}} #id-<n> #group-<key> #id-<m> #link-plain|to|from … #at-<x>,<y> #pinned
-  // The node's own id is the first tag after the text; every further #id-… is a link and
-  // is followed by its #link-…. Each link stands on both of its nodes.
+  //   <text> {{<note>}} #node-<n> #group-<key> #with-<m>|#to-<m>|#from-<m>|#both-<m> … #at-<x>,<y> #pinned
+  // The node's own id is #node-…; every link is one tag naming the other node, followed by
+  // #dashed and #label-"…" if set. Each link stands on both of its nodes. The tags share no
+  // name with those of ergonoi Agenda. The former form (#id-<n>, #id-<m> #link-<kind>) is
+  // still read and written in the current one.
   // ======================================================================
   const numOf = id => Number(String(id).replace(/^n/, ""));
   const slug = t => String(t).trim().toLowerCase().normalize("NFC").replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "") || "group";
@@ -2625,13 +2627,13 @@
     for (const n of state.nodes) {
       let line = (n.title || "…").replace(/\s+/g, " ").trim();
       if (n.note) line += " {{" + n.note.replace(/\r?\n/g, "\\n").replace(/\}\}/g, "} }") + "}}";
-      line += " #id-" + numOf(n.id);
+      line += " #node-" + numOf(n.id);
       if (keys.has(n.color)) line += " #group-" + keys.get(n.color);
       for (const e of state.edges) {
         if (e.from !== n.id && e.to !== n.id) continue;
         const other = e.from === n.id ? e.to : e.from;
-        const kind = e.both ? "both" : !e.directed ? "plain" : e.from === n.id ? "to" : "from";
-        line += " #id-" + numOf(other) + " #link-" + kind + (e.dashed ? " #dashed" : "") + (e.label ? ' #label-"' + e.label.replace(/"/g, "'") + '"' : "");
+        const kind = e.both ? "both" : !e.directed ? "with" : e.from === n.id ? "to" : "from";
+        line += " #" + kind + "-" + numOf(other) + (e.dashed ? " #dashed" : "") + (e.label ? ' #label-"' + e.label.replace(/"/g, "'") + '"' : "");
       }
       line += " #at-" + Math.round(n.x) + "," + Math.round(n.y);
       if (n.pinned) line += " #pinned";
@@ -2660,36 +2662,37 @@
       const nm = /\{\{([\s\S]*)\}\}\s*$/.exec(rest);
       if (nm) { note = nm[1].replace(/\\n/g, "\n"); rest = rest.slice(0, nm.index).trim(); }
       const node = { ln, title: rest || "…", note, id: null, group: null, links: [], at: null, pinned: false };
+      // The former form: #id-<n> first is the node, #id-<m> #link-<kind> a link.
+      for (let q = 0; q < tags.length; q++) {
+        const om = /^#id-(\d+)$/.exec(tags[q]), ok = /^#link-(plain|to|from|both)$/.exec(tags[q + 1] || "");
+        if (om && ok) tags.splice(q, 2, "#" + (ok[1] === "plain" ? "with" : ok[1]) + "-" + om[1]);
+        else if (om && q === 0) tags[q] = "#node-" + om[1];
+      }
+      const LINK_RE = /^#(with|to|from|both)-(\d+)$/;
       tags.forEach((t, j) => {
         let m;
-        if ((m = /^#id-(\d+)$/.exec(t))) {
-          // the first tag is the node's own id, unless a #link-… follows it (then the line
-          // is a new node whose first tag is a link)
-          if (j === 0 && !/^#link-/.test(tags[1] || "")) { node.id = Number(m[1]); return; }
-          const nx = tags[j + 1], lk = nx && /^#link-(plain|to|from|both)$/.exec(nx);
-          if (!lk) errors.push("line " + ln + ": #id-" + m[1] + " has no #link-plain, #link-to, #link-from or #link-both after it");
-          else {
-            const lnk = { other: Number(m[1]), kind: lk[1], dashed: false, label: "" };
-            for (let q = j + 2; q < tags.length && !/^#id-/.test(tags[q]); q++) {
-              if (tags[q] === "#dashed") lnk.dashed = true;
-              const lm = /^#label-"([^"]*)"$/.exec(tags[q]); if (lm) lnk.label = lm[1].trim();
-            }
-            node.links.push(lnk);
+        if ((m = /^#node-(\d+)$/.exec(t))) {
+          if (node.id !== null) errors.push("line " + ln + ": a second " + t);
+          else node.id = Number(m[1]);
+        } else if ((m = LINK_RE.exec(t))) {
+          const lnk = { other: Number(m[2]), kind: m[1] === "with" ? "plain" : m[1], dashed: false, label: "" };
+          for (let q = j + 1; q < tags.length && !LINK_RE.test(tags[q]); q++) {
+            if (tags[q] === "#dashed") lnk.dashed = true;
+            const lm = /^#label-"([^"]*)"$/.exec(tags[q]); if (lm) lnk.label = lm[1].trim();
           }
+          node.links.push(lnk);
         } else if (t === "#dashed" || /^#label-"/.test(t)) {
-          if (!tags.slice(0, j).some(x => /^#link-/.test(x))) errors.push("line " + ln + ": " + t.slice(0, 20) + " without a link before it");
-        } else if (/^#link-/.test(t)) {
-          if (!/^#link-(plain|to|from|both)$/.test(t)) errors.push("line " + ln + ": unknown " + t);
-          else if (!(j > 0 && /^#id-\d+$/.test(tags[j - 1]))) errors.push("line " + ln + ": " + t + " without an #id-… before it");
+          if (!tags.slice(0, j).some(x => LINK_RE.test(x))) errors.push("line " + ln + ": " + t.slice(0, 20) + " without a link before it");
         } else if ((m = /^#group-(\S+)$/.exec(t))) node.group = m[1].toLowerCase();
         else if ((m = /^#at-(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)$/.exec(t))) node.at = { x: Number(m[1]), y: Number(m[2]) };
         else if (t === "#pinned") node.pinned = true;
+        else if (/^#(id|link)-/.test(t)) errors.push("line " + ln + ": " + t + " is not understood here; write #node-<n> for the node and #with-, #to-, #from- or #both-<n> for a link");
         else errors.push("line " + ln + ": unknown tag " + t);
       });
       lines.push(node);
     });
     const seen = new Map();
-    for (const n of lines) if (n.id !== null) { if (seen.has(n.id)) errors.push("line " + n.ln + ": #id-" + n.id + " is used on line " + seen.get(n.id) + " already"); else seen.set(n.id, n.ln); }
+    for (const n of lines) if (n.id !== null) { if (seen.has(n.id)) errors.push("line " + n.ln + ": #node-" + n.id + " is used on line " + seen.get(n.id) + " already"); else seen.set(n.id, n.ln); }
     if (errors.length) throw new Error(errors.slice(0, 8).join("\n") + (errors.length > 8 ? "\n… " + (errors.length - 8) + " more" : ""));
 
     // groups: colour from the Group line, else the colour the group had, else a free one
