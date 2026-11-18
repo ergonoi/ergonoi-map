@@ -113,6 +113,16 @@ nodes, the sticker symbol and the eye.
 The text format, which also the *Text* view shows, is described in
 [docs/format.md](docs/format.md).
 
+### Protect with PIN
+
+The map keeps its state in the browser's storage. That storage lies unencrypted on the disk. Anyone who uses the same browser, gets hold of the device or reads a backup of it can read the map.
+
+With *Protect with PIN* the map derives a key from your PIN and encrypts its state with it. The key exists only while the map is open. The browser stores only the encrypted state. When you open the map again, it asks for the PIN.
+
+The PIN does not protect against software that runs in the page itself, such as a browser extension with access to the site. It also does not cover files you save. They contain the map as plain text.
+
+Nobody can recover a forgotten PIN. Save the map as a file from time to time if it matters to you.
+
 ## Print and PDF
 
 *File → Print or PDF* prints the map on DIN A4 to A0, portrait or landscape; *Save as

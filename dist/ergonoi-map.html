@@ -417,6 +417,15 @@
   dialog .mrow .swt.on::after { left:14px; }
   dialog .hint { font-size:14px; color:var(--muted); margin:6px 0 0; }
   dialog .grow { display:flex; align-items:center; gap:10px; }
+  /* PIN dialogs */
+  dialog .pinf { display:flex; flex-direction:column; gap:2px; margin:14px 0 0; }
+  dialog .pinf label { font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--fg2); }
+  dialog .pinf input { font:inherit; font-size:17px; min-height:44px; border:0; border-bottom:.5px solid var(--line); border-radius:0; background:transparent; color:var(--fg); outline:none; padding:0 2px; }
+  dialog .pinf input:focus { border-bottom-color:var(--fg); }
+  dialog .pinwarn { color:var(--danger); }
+  dialog .pinmsg { color:var(--danger); min-height:20px; }
+  dialog .pinb { margin-top:16px; }
+  dialog .pinb button.danger { color:var(--danger); border-color:var(--danger); background:transparent; }
   dialog .grow .sw { flex:none; width:24px; height:3px; border-radius:0; }
   dialog .grow input { flex:1; min-width:0; font:inherit; min-height:var(--tap); padding:0 2px; border:0; border-bottom:.5px solid var(--line); background:transparent; color:var(--fg); outline:none; }
   dialog .grow .n { color:var(--muted); font-size:14px; min-width:2em; text-align:right; }
@@ -531,6 +540,29 @@
   <p class="hint">Kept in this browser every five minutes in which something changed; the last 50.</p>
 </dialog>
 
+<dialog id="dlgPin">
+  <div class="dhead"><strong>Protect with PIN</strong><button class="x" id="pinClose" aria-label="Close">×</button></div>
+  <p>Your map stays in this browser. <span class="pinwarn">Anyone who can use this browser or copy its files can read it.</span> With a PIN, this browser keeps the map encrypted and opens it only after you enter the PIN. If you forget the PIN, you lose the map in this browser. Files you save stay unencrypted, so keep them in a safe place.</p>
+  <div class="pinf" id="pinCurF"><label for="pinCur">Current PIN</label><input id="pinCur" type="password" autocomplete="current-password"></div>
+  <div class="pinf"><label for="pinNew" id="pinNewL">PIN</label><input id="pinNew" type="password" autocomplete="new-password"></div>
+  <div class="pinf"><label for="pinRep">Repeat the PIN</label><input id="pinRep" type="password" autocomplete="new-password"></div>
+  <p class="hint pinmsg" id="pinMsg"></p>
+  <div class="btnrow pinb"><button class="primary" id="pinGo">Protect</button><button class="sec hidden" id="pinOff">Remove the PIN</button><button class="ghost" id="pinCancel">Cancel</button></div>
+</dialog>
+<dialog id="dlgUnlock">
+  <div class="dhead"><strong id="unTitle">This map is protected</strong></div>
+  <div id="unAsk">
+    <p>Enter the PIN to open the map in this browser.</p>
+    <div class="pinf"><label for="unPin">PIN</label><input id="unPin" type="password" autocomplete="current-password"></div>
+    <p class="hint pinmsg" id="unMsg"></p>
+    <div class="btnrow pinb"><button class="primary" id="unGo">Open</button><button class="ghost" id="unForgot">Forgot the PIN</button></div>
+  </div>
+  <div id="unLost" class="hidden">
+    <p>Without the PIN nobody can open this map, not even the author of this page. You can remove it from this browser and start with an empty map. Files you saved stay as they are.</p>
+    <div class="btnrow pinb"><button class="sec danger" id="unRemove">Remove the map from this browser</button><button class="ghost" id="unBack">Back</button></div>
+  </div>
+</dialog>
+
 <dialog id="dlgSettings">
   <div class="dhead"><strong>Settings and help</strong><button class="x" id="setClose" aria-label="Close">×</button></div>
   <h3>Help</h3>
@@ -559,7 +591,7 @@
 </dialog>
 
 <script>
-(function () {
+(async function () {
   "use strict";
   // ======================================================================
   // BRAND — name and group colours. Changed together with the CSS block.
@@ -637,17 +669,19 @@
   let dirtyFile = false;       // changes not yet in the connected file or a download
   let lastChange = 0;
   function save() {
-    try { localStorage.setItem(BRAND.storageKey, JSON.stringify(Object.assign({}, state, { v: APP_VERSION }))); } catch (err) { /* storage unavailable */ }
+    const json = JSON.stringify(Object.assign({}, state, { v: APP_VERSION }));
+    if (LOCK.key) writeLocked(json);
+    else try { localStorage.setItem(BRAND.storageKey, json); } catch (err) { /* storage unavailable */ }
     lastChange = Date.now(); dirtyFile = true;
     fileSoon(); versionSoon(); status();
     showEmpty();
   }
   // "none": nothing stored; "bad": something stored that this version cannot read (kept
   // untouched under another key, never overwritten); "ok".
-  function load() {
+  function load(given) {
     let raw = null;
     try {
-      raw = localStorage.getItem(BRAND.storageKey);
+      raw = given !== undefined ? given : localStorage.getItem(BRAND.storageKey);
       if (!raw) return "none";
       const d = JSON.parse(raw);
       if (!d || d.v !== APP_VERSION || !Array.isArray(d.nodes)) throw new Error("format");
@@ -667,6 +701,123 @@
       try { localStorage.setItem(BRAND.storageKey + ".unreadable-" + Date.now(), raw); } catch (e) { /* storage full */ }
       return "bad";
     }
+  }
+  // ---------- Protect with PIN ----------
+  // The map's state and its versions are kept encrypted in this browser: AES-GCM with a key
+  // derived from the PIN (PBKDF2-SHA256). The key lives only in memory while the map is
+  // open, never in storage. Settings of this browser (hidden groups, folded columns) stay
+  // plain, they name no content.
+  const LOCKED_KEY = BRAND.storageKey + ".locked", PIN_ITER = 600000, PIN_MIN = 4;
+  const LOCK = { key: null, salt: null, chain: Promise.resolve() };
+  const b64 = u => btoa(String.fromCharCode(...new Uint8Array(u)));
+  const unb64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  async function pinKey(pin, salt) {
+    const base = await crypto.subtle.importKey("raw", enc.encode(pin), "PBKDF2", false, ["deriveKey"]);
+    return crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt, iterations: PIN_ITER }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+  }
+  async function seal(key, text) {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    return { iv: b64(iv), ct: b64(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, enc.encode(text))) };
+  }
+  const unseal = async (key, box) => dec.decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(box.iv) }, key, unb64(box.ct)));
+  const lockedRecord = () => { try { const r = JSON.parse(localStorage.getItem(LOCKED_KEY) || "null"); return r && r.salt && r.ct ? r : null; } catch (err) { return null; } };
+  // writes in the order of the changes, the last one stands
+  function writeLocked(json) {
+    const key = LOCK.key, salt = LOCK.salt;
+    LOCK.chain = LOCK.chain.then(async () => {
+      const box = await seal(key, json);
+      if (LOCK.key !== key) return; // the PIN changed meanwhile: the new key writes
+      try { localStorage.setItem(LOCKED_KEY, JSON.stringify({ v: 1, kdf: "PBKDF2-SHA256", iter: PIN_ITER, salt: b64(salt), ...box })); } catch (err) { /* storage unavailable */ }
+    }).catch(() => {});
+    return LOCK.chain;
+  }
+  // versions: { t, n, text } in the clear, { t, n, iv, ct } with a PIN
+  async function versionText(v) { return v.ct ? unseal(LOCK.key, v) : v.text; }
+  async function resealVersions(from, to) {
+    const vs = await idb.versions(), keys = await idb.versionKeys();
+    for (let i = 0; i < vs.length; i++) {
+      const v = vs[i], text = v.ct ? await unseal(from, v) : v.text;
+      await idb.putVersion(to ? { t: v.t, n: v.n, ...(await seal(to, text)) } : { t: v.t, n: v.n, text }, keys[i]);
+    }
+  }
+  async function protect(pin) {
+    const salt = crypto.getRandomValues(new Uint8Array(16)), key = await pinKey(pin, salt), from = LOCK.key;
+    await LOCK.chain;
+    try { await resealVersions(from, key); } catch (err) { /* no IndexedDB: no versions */ }
+    LOCK.key = key; LOCK.salt = salt;
+    await writeLocked(JSON.stringify(Object.assign({}, state, { v: APP_VERSION })));
+    try { localStorage.removeItem(BRAND.storageKey); } catch (err) {}
+  }
+  async function unprotect() {
+    await LOCK.chain;
+    try { await resealVersions(LOCK.key, null); } catch (err) {}
+    LOCK.key = null; LOCK.salt = null;
+    try { localStorage.setItem(BRAND.storageKey, JSON.stringify(Object.assign({}, state, { v: APP_VERSION }))); localStorage.removeItem(LOCKED_KEY); } catch (err) {}
+  }
+  // the PIN of the stored map: the right one opens it, a wrong one fails AES-GCM
+  async function checkPin(pin) {
+    const r = lockedRecord(); if (!r) return null;
+    const key = await pinKey(pin, unb64(r.salt));
+    try { return { key, salt: unb64(r.salt), json: await unseal(key, r) }; } catch (err) { return null; }
+  }
+  const pinOk = pin => pin.length >= PIN_MIN;
+  function openPinDialog() {
+    const on = !!LOCK.key;
+    $("pinCurF").classList.toggle("hidden", !on);
+    $("pinNewL").textContent = on ? "New PIN" : "PIN";
+    $("pinGo").textContent = on ? "Change the PIN" : "Protect";
+    $("pinOff").classList.toggle("hidden", !on);
+    for (const id of ["pinCur", "pinNew", "pinRep"]) $(id).value = "";
+    $("pinMsg").textContent = "";
+    $("dlgPin").showModal(); $(on ? "pinCur" : "pinNew").focus();
+  }
+  async function pinBusy(btn, fn) {
+    const all = [...btn.parentNode.querySelectorAll("button")]; all.forEach(b => b.disabled = true);
+    try { await fn(); } finally { all.forEach(b => b.disabled = false); }
+  }
+  async function currentPinRight() {
+    const r = await checkPin($("pinCur").value);
+    if (!r) { $("pinMsg").textContent = "The current PIN is not right."; $("pinCur").focus(); return false; }
+    return true;
+  }
+  $("pinGo").onclick = () => pinBusy($("pinGo"), async () => {
+    const on = !!LOCK.key, a = $("pinNew").value, b = $("pinRep").value;
+    if (on && !(await currentPinRight())) return;
+    if (!pinOk(a)) { $("pinMsg").textContent = "The PIN needs at least " + PIN_MIN + " characters."; $("pinNew").focus(); return; }
+    if (a !== b) { $("pinMsg").textContent = "The two entries differ."; $("pinRep").focus(); return; }
+    await protect(a);
+    $("dlgPin").close(); renderSide();
+    notice(on ? "The PIN is changed." : "The map is kept encrypted in this browser.");
+  });
+  $("pinOff").onclick = () => pinBusy($("pinOff"), async () => {
+    if (!(await currentPinRight())) return;
+    await unprotect();
+    $("dlgPin").close(); renderSide(); notice("The map is kept without a PIN in this browser.");
+  });
+  $("pinClose").onclick = $("pinCancel").onclick = () => $("dlgPin").close();
+  for (const id of ["pinCur", "pinNew", "pinRep"]) $(id).addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); $("pinGo").click(); } ev.stopPropagation(); });
+  // At the start, a protected map waits for its PIN; the dialog cannot be closed otherwise.
+  function unlock() {
+    return new Promise(done => {
+      const d = $("dlgUnlock");
+      const ask = lost => { $("unAsk").classList.toggle("hidden", lost); $("unLost").classList.toggle("hidden", !lost); $("unTitle").textContent = lost ? "Forgot the PIN" : "This map is protected"; if (!lost) $("unPin").focus(); };
+      d.addEventListener("cancel", ev => ev.preventDefault());
+      $("unGo").onclick = () => pinBusy($("unGo"), async () => {
+        const r = await checkPin($("unPin").value);
+        if (!r) { $("unMsg").textContent = "This PIN does not open the map."; $("unPin").select(); return; }
+        LOCK.key = r.key; LOCK.salt = r.salt; $("unPin").value = ""; d.close(); done(r.json);
+      });
+      $("unPin").addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); $("unGo").click(); } ev.stopPropagation(); });
+      $("unForgot").onclick = () => ask(true);
+      $("unBack").onclick = () => ask(false);
+      $("unRemove").onclick = async () => {
+        try { localStorage.removeItem(LOCKED_KEY); } catch (err) {}
+        try { const vs = await idb.versions(), keys = await idb.versionKeys(); for (let i = 0; i < vs.length; i++) if (vs[i].ct) await idb.delVersion(keys[i]); } catch (err) {}
+        d.close(); done(null);
+      };
+      d.showModal(); ask(false);
+    });
   }
   function status() {
     // the map's own name; without one, the name of its file; else "Untitled map"
@@ -900,6 +1051,7 @@
     spacing: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12h16M7 9l-3 3 3 3M17 9l3 3-3 3"/></svg>',
     minus: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 12h12"/></svg>',
     plus: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 6v12M6 12h12"/></svg>',
+    lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="10.5" width="14" height="10" rx="1.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg>',
     pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 4h6l-1 6 3 3H7l3-3z"/><path d="M12 13v7"/></svg>',
     overlaps: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="5" width="10" height="7" rx="2"/><rect x="10.5" y="12" width="10" height="7" rx="2"/></svg>',
     unconn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="12" r="3"/><circle cx="17" cy="12" r="3"/><path d="M10.5 12h1.5M13.5 12h0"/></svg>',
@@ -949,6 +1101,7 @@
       <button type="button" class="mrow" data-f="save">${ICO.save}${FILE.handle ? "Writing to a file" : "Save to a file"}<span class="r">${fileR}</span></button>
       ${FILE.handle && FILE.needsPermission ? `<button type="button" class="mrow" data-f="resume">Resume writing</button>` : ""}
       ${FILE.handle ? `<button type="button" class="mrow" data-f="disc">Disconnect the file</button>` : ""}
+      <button type="button" class="mrow" data-f="pin">${ICO.lock}Protect with PIN<span class="r">${LOCK.key ? "on" : ""}</span></button>
       <button type="button" class="mrow" data-f="ver">${ICO.ver}Versions<span class="r">${versionCount || ""}</span></button>
       <button type="button" class="mrow" data-f="imp">${ICO.imp}Markmap<span class="r">import, export</span></button>
       <button type="button" class="mrow" data-f="print">${ICO.print}Print or PDF<span class="r">A4–A0</span></button>
@@ -1018,6 +1171,7 @@
     else if (f === "save") { if (!FILE.handle) (canFile ? $("fileNew") : $("fileDownload")).click(); else notice("Every change is written to " + FILE.name + "."); }
     else if (f === "resume") resumeFile();
     else if (f === "disc") $("fileDisconnect").click();
+    else if (f === "pin") openPinDialog();
     else if (f === "ver") { renderVersions(); $("dlgVersions").showModal(); }
     else if (f === "imp") openPop("Markmap", () => {
       opt("Import a Markmap file (.md)", () => { closePop(); $("mdInput").click(); });
@@ -3104,6 +3258,7 @@
       set: (k, v) => tx("kv", "readwrite", st => st.put(v, k)),
       del: k => tx("kv", "readwrite", st => st.delete(k)),
       addVersion: v => tx("versions", "readwrite", st => st.add(v)),
+      putVersion: (v, k) => tx("versions", "readwrite", st => st.put(v, k)),
       versions: () => tx("versions", "readonly", st => st.getAll()),
       versionKeys: () => tx("versions", "readonly", st => st.getAllKeys()),
       delVersion: k => tx("versions", "readwrite", st => st.delete(k))
@@ -3175,7 +3330,8 @@
   async function takeVersion() {
     versionTimer = null; if (!versionDue) return; versionDue = false;
     try {
-      await idb.addVersion({ t: Date.now(), n: state.nodes.length, text: toText() });
+      const text = toText();
+      await idb.addVersion(LOCK.key ? { t: Date.now(), n: state.nodes.length, ...(await seal(LOCK.key, text)) } : { t: Date.now(), n: state.nodes.length, text });
       const keys = await idb.versionKeys();
       for (const k of keys.slice(0, Math.max(0, keys.length - 50))) await idb.delVersion(k);
     } catch (err) { /* no IndexedDB: no versions */ }
@@ -3191,7 +3347,8 @@
   $("versions").addEventListener("click", async ev => {
     const b = ev.target.closest("[data-ver]"); if (!b) return;
     const vs = await idb.versions(), keys = await idb.versionKeys(), v = vs[keys.indexOf(Number(b.dataset.ver))];
-    if (v && (await readInto(v.text, "Earlier version"))) { $("dlgVersions").close(); notice("Restored the version of " + hhmm(v.t) + ".", true); }
+    let text = null; try { text = v && await versionText(v); } catch (err) { notice("This version was kept under another PIN."); return; }
+    if (text !== null && (await readInto(text, "Earlier version"))) { $("dlgVersions").close(); notice("Restored the version of " + hhmm(v.t) + ".", true); }
   });
 
   // ---------- Header buttons ----------
@@ -3203,7 +3360,9 @@
   applyTheme();
   // Stored data is never replaced on its own: nothing stored starts an empty map that
   // offers the example; something unreadable is kept aside and reported.
-  const loaded = load();
+  const lockedAtStart = lockedRecord();
+  if (lockedAtStart) $("mapName").textContent = ""; // no name before the PIN
+  const loaded = lockedAtStart ? load(await unlock() || "") : load();
   rebuild();
   try { FILE.exported = Number(localStorage.getItem(BRAND.storageKey + ".exported")) || 0; } catch (err) {}
   if (loaded === "bad") notice("The stored map could not be read; it is kept aside in this browser, untouched.");
